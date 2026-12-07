@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, BookText, StickyNote } from 'lucide-react';
+import { BookOpen, BookText, GraduationCap, StickyNote } from 'lucide-react';
 import { useBookPad } from '../notepad/notepadStore';
 import { TourButton } from '../tour/TourButton';
 import { usePageTour } from '../tour/usePageTour';
@@ -60,6 +60,16 @@ export default function BooksPage() {
           </Link>
         ))}
       </div>
+
+      <Link to="/textbooks" className="card pressable mt-4 flex items-center gap-3 p-4">
+        <GraduationCap className="h-6 w-6 shrink-0 text-brand-600" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-800">Textbooks</span>
+          <span className="block text-sm text-ink/70">
+            Search the course textbooks for where a topic is defined and discussed. For signed-in students.
+          </span>
+        </span>
+      </Link>
     </div>
   );
 }

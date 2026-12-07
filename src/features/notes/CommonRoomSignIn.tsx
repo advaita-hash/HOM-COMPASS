@@ -3,8 +3,8 @@ import { Loader2, LogIn } from 'lucide-react';
 import { COMMON_ROOM_URL } from '../../lib/commonRoom';
 import { signInToCommonRoom } from './useCommonRoom';
 
-/** Sign in with a Common Room account to see your own remedy notes. */
-export default function CommonRoomSignIn() {
+/** Sign in with a Common Room account (by default, to see your own remedy notes). */
+export default function CommonRoomSignIn({ intro }: { intro?: string }) {
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,8 +27,8 @@ export default function CommonRoomSignIn() {
       }}
     >
       <p className="text-sm text-slate-600">
-        Your remedy notes are written in Common Room's OPD notes (a Common Room Premium feature). Sign in with the
-        same Common Room account to see them here; Common Room Premium also unlocks HOM-COMPASS Premium.
+        {intro ??
+          "Your remedy notes are written in Common Room's OPD notes (a Common Room Premium feature). Sign in with the same Common Room account to see them here; Common Room Premium also unlocks HOM-COMPASS Premium."}
       </p>
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-ink/80">Common Room username or email</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOf, matchesAll, relatedOf, termRanges, termsOf } from './textSearch';
+import { linesOf, matchesAll, relatedOf, startsWords, termRanges, termsOf } from './textSearch';
 import { spellings } from '../../lib/medicalTerms';
 import { book } from '../../test/books';
 
@@ -36,6 +36,20 @@ describe('text search across spellings and old names', () => {
   it('highlights what matched, not what was typed', () => {
     expect(marked('Passive hæmorrhage; œdema of feet.', 'hemorrhage dropsy')).toEqual(['hæmorrhage', 'œdema']);
     expect(matchesAll('Passive hæmorrhage; œdema of feet.', termsOf('hemorrhage dropsy'))).toBe(true);
+  });
+
+  it('finds a plural by its singular and the other way round', () => {
+    expect(matchesAll('Cardiomyopathy of unknown cause', termsOf('cardiomyopathies'))).toBe(true);
+    expect(matchesAll('Diseases of the heart', termsOf('disease'))).toBe(true);
+    expect(matchesAll('Necrosis of bone', termsOf('necrosis'))).toBe(true);
+  });
+
+  it('tells a word that starts with the term from one that only contains it', () => {
+    expect(startsWords('Jaundice in the newborn', termsOf('dic'))).toBe(false);
+    expect(startsWords('Disseminated intravascular coagulation (DIC)', termsOf('dic'))).toBe(true);
+    expect(startsWords('Lupus nephritis', termsOf('glomerulonephritis'))).toBe(false); // a related name is not the term
+    expect(matchesAll('Jaundice in the newborn', termsOf('dic'))).toBe(false); // short terms never match inside a word
+    expect(marked('Signs of (DIC) appear', 'dic')).toEqual(['DIC']);
   });
 
   it('still needs every word', () => {

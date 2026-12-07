@@ -7,7 +7,8 @@ import type { TextGroup } from './useTextSearch';
 /** Lines shown at most; the count above the results says how many matched. */
 const SHOWN = 300;
 
-function Marked({ text, terms }: { text: string; terms: string[] }) {
+/** Text with the matched words marked. */
+export function Marked({ text, terms }: { text: string; terms: string[] }) {
   const ranges = termRanges(text, terms);
   let at = 0;
   return (

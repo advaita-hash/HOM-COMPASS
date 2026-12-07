@@ -60,11 +60,17 @@ export function termsOf(query: string): string[] {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
 
 // Matchers run on lower-cased text: a case-insensitive regex is 20× slower here.
+/** A plural's singular ("diseases" → "disease"), so either form finds both; else the word. */
+const singular = (w: string) =>
+  w.length < 5 ? w : /ies$/.test(w) ? w.slice(0, -3) + 'y' : /(?:ch|sh|x|z)es$/.test(w) ? w.slice(0, -2) : /[^siu]s$/.test(w) ? w.slice(0, -1) : w;
+
 interface Matcher {
-  /** The term in its spellings, anywhere in a word. */
+  /** The term in its spellings, anywhere in a word; a term of 3 letters or fewer, at the start of one. */
   typed: RegExp;
   /** Its related names, at the start of a word ("boil" must not match "parboil"). */
   related: RegExp | null;
+  /** The term in its spellings, at the start of a word ("DIC" must not match "jaundice"). */
+  start: RegExp;
 }
 const matchers = new Map<string, Matcher>();
 function matcher(term: string): Matcher {
@@ -73,8 +79,11 @@ function matcher(term: string): Matcher {
     const exact = term.startsWith(EXACT);
     const word = exact ? term.slice(1) : term;
     const related = exact ? [] : relatedTerms(word).flatMap(spellings);
+    const typed = (exact ? [word] : [...new Set(spellings(word).flatMap((s) => [s, singular(s)]))]).map(esc).join('|');
     m = {
-      typed: new RegExp((exact ? [word] : spellings(word)).map(esc).join('|'), 'g'),
+      // group 1 is the character before the word, as in `related`
+      typed: new RegExp(word.length <= 3 && !exact ? `(^|[^a-z0-9æœ])(?:${typed})` : `()(?:${typed})`, 'g'),
+      start: new RegExp(`(?:^|[^a-z0-9æœ])(?:${typed})`),
       related: related.length
         ? new RegExp(`(^|[^a-z0-9æœ])(?:${related.map(esc).join('|')})`, 'g')
         : null,
@@ -100,13 +109,19 @@ export function matchesAll(text: string, terms: string[]): boolean {
   });
 }
 
+/** True when every term starts a word of the text: the text is about the term, not just near it. */
+export function startsWords(text: string, terms: string[]): boolean {
+  const low = text.toLowerCase();
+  return terms.every((t) => matcher(t).start.test(low));
+}
+
 /** Where each term occurs in the text, merged, for highlighting. */
 export function termRanges(text: string, terms: string[]): [number, number][] {
   const low = text.toLowerCase();
   const found: [number, number][] = [];
   for (const t of terms) {
     const m = matcher(t);
-    for (const hit of low.matchAll(m.typed)) found.push([hit.index, hit.index + hit[0].length]);
+    for (const hit of low.matchAll(m.typed)) found.push([hit.index + hit[1].length, hit.index + hit[0].length]);
     if (m.related) for (const hit of low.matchAll(m.related)) found.push([hit.index + hit[1].length, hit.index + hit[0].length]);
   }
   found.sort((a, b) => a[0] - b[0]);

@@ -22,6 +22,7 @@ import unicodedata
 
 # Headings are coloured (each section of the book has its own colour); body text
 # is near-black, and figure references inside sentences are teal.
+LEVELS = 5
 PLAIN = {'#000000', '#231f20', '#ffffff'}
 FIG_REF = {'#009a91', '#009b90'}
 SOFT = {'­', '­­', '-', ''}
@@ -29,7 +30,11 @@ ENDS_SENTENCE = re.compile(r'[.:;?!)\]]["”’]?$')
 
 
 def style(el):
-    """Heading level 1-4, 'lead' (bold run-in term), 'box', 'cap' or 'body'."""
+    """Heading level 1-5, 'lead' (bold run-in term), 'box', 'cap' or 'body'.
+
+    Level 3 is split in two later: the book sets "THROMBOSIS" and, under it,
+    "Definition and Effects" in the same font, told apart only by capitals.
+    """
     if el is None:
         return 'body'
     family, size, colour, bold = el
@@ -39,7 +44,7 @@ def style(el):
             return 1 if size >= 18 else 2 if size >= 17 else 3
         return 'cap' if size <= 13 else 'box'
     if 'Utopia' in family and bold and colour not in FIG_REF:
-        return 4 if coloured else 'lead'
+        return 5 if coloured else 'lead'
     return 'body'
 
 
@@ -101,7 +106,7 @@ def extract(pdf, first, last):
     with tempfile.TemporaryDirectory() as tmp:
         xml, bbox = xml_pages(pdf, first, last, tmp), bbox_pages(pdf, first, last, tmp)
 
-    out, path, chapter, vocab = [], [None] * 4, None, set()
+    out, path, chapter, vocab = [], [None] * LEVELS, None, set()
     for words in (w for blocks in bbox.values() for b in blocks for ln in b for w in ln):
         vocab.add(words[4].strip('.,;:()').lower())
 
@@ -115,7 +120,7 @@ def extract(pdf, first, last):
             title = re.sub(r'^(?:[A-Z]{2,}\s+)*Section [IVX]+\s+(?:[A-Z]{2,}\s+)*', '', title)
             # numbered chapters start where the printed page numbers do; front matter is chapter 0
             numbered = any(e[4][0] == 'Helvetica' and e[5].strip().isdigit() for e in els) or (chapter or {'n': 0})['n'] > 0
-            chapter, path = {'n': (chapter or {'n': 0})['n'] + 1 if numbered else 0, 'title': title}, [None] * 4
+            chapter, path = {'n': (chapter or {'n': 0})['n'] + 1 if numbered else 0, 'title': title}, [None] * LEVELS
         label = next((e[5].strip() for e in els if e[4][0] == 'Helvetica' and e[4][3] and e[5].strip().isdigit()), None)
 
         def font_at(x, y):
@@ -163,14 +168,21 @@ def extract(pdf, first, last):
             while i < len(st) and isinstance(st[i], int) and st[i] == st[0]:
                 i += 1
             if i:
-                level = st[0]
-                path[level - 1] = clean(' '.join(toks[:i]))
-                path[level:] = [None] * (4 - level)
+                heads = [(st[0], toks[:i])]
+                if st[0] == 3:
+                    # capitals first ("THROMBOSIS"), then any title-case sub-heading
+                    k = 0
+                    while k < i and toks[k].upper() == toks[k]:
+                        k += 1
+                    heads = [h for h in ((3, toks[:k]), (4, toks[k:i])) if h[1]]
+                for level, words in heads:
+                    path[level - 1] = clean(' '.join(words))
+                    path[level:] = [None] * (LEVELS - level)
             j = i
             while j < len(st) and st[j] == 'lead':
                 j += 1
             # a numbered run-in heading ("1. Fever occurs due to…") is also the paragraph's lead
-            lead = clean(' '.join(toks[i:j])) or (path[3] if i and st[0] == 4 else None)
+            lead = clean(' '.join(toks[i:j])) or (path[4] if i and st[0] == 5 else None)
             body = clean(' '.join(toks[j:]))
             if not body:
                 continue
