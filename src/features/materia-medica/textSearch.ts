@@ -1,11 +1,14 @@
 import type { BookRemedy } from '../books/types';
 import { blocksOf } from '../notepad/places';
+import { relatedTerms, spellings } from '../../lib/medicalTerms';
 
 // ---------------------------------------------------------------------------
 // Line search across the books' text. A "line" is one sentence or one
 // semicolon-separated symptom within a paragraph or keynote (Boericke runs
 // many symptoms together with ";"). A line matches when it contains every
-// word typed, in any order; text in "quotes" must appear as written.
+// word typed, in any order. A word also matches its other spellings
+// ("hemorrhage" finds "hæmorrhage") and its old or modern names ("dropsy"
+// finds "œdema"); text in "quotes" must appear as written.
 // ---------------------------------------------------------------------------
 
 export interface Line {
@@ -34,21 +37,67 @@ export function linesOf(remedy: BookRemedy): Line[] {
   return out;
 }
 
-/** The query's terms: quoted phrases kept whole, other words split. */
+/** Marks a term typed in "quotes": matched as written, nothing added. */
+const EXACT = '"';
+
+/**
+ * The query's terms: quoted phrases kept whole (and exact), other words split.
+ * A whole query that is one known name ("whooping cough") stays one term.
+ */
 export function termsOf(query: string): string[] {
+  const whole = query.trim().toLowerCase();
+  if (/\s/.test(whole) && !/["“”]/.test(whole) && relatedTerms(whole).length) return [whole];
   const out: string[] = [];
   const re = /"([^"]+)"|“([^”]+)”|(\S+)/g;
   for (let m = re.exec(query); m; m = re.exec(query)) {
     const t = (m[1] ?? m[2] ?? m[3]).trim().toLowerCase();
-    if (t) out.push(t);
+    if (t) out.push(m[3] ? t : EXACT + t);
   }
   return out;
 }
 
-/** True when the text contains every term. */
+// a space in a name also matches a hyphen ("whooping-cough")
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
+
+// Matchers run on lower-cased text: a case-insensitive regex is 20× slower here.
+interface Matcher {
+  /** The term in its spellings, anywhere in a word. */
+  typed: RegExp;
+  /** Its related names, at the start of a word ("boil" must not match "parboil"). */
+  related: RegExp | null;
+}
+const matchers = new Map<string, Matcher>();
+function matcher(term: string): Matcher {
+  let m = matchers.get(term);
+  if (!m) {
+    const exact = term.startsWith(EXACT);
+    const word = exact ? term.slice(1) : term;
+    const related = exact ? [] : relatedTerms(word).flatMap(spellings);
+    m = {
+      typed: new RegExp((exact ? [word] : spellings(word)).map(esc).join('|'), 'g'),
+      related: related.length
+        ? new RegExp(`(^|[^a-z0-9æœ])(?:${related.map(esc).join('|')})`, 'g')
+        : null,
+    };
+    matchers.set(term, m);
+  }
+  m.typed.lastIndex = 0;
+  if (m.related) m.related.lastIndex = 0;
+  return m;
+}
+
+/** The related names search adds for these terms, to tell the reader. */
+export function relatedOf(terms: string[]): string[] {
+  return [...new Set(terms.flatMap((t) => (t.startsWith(EXACT) ? [] : relatedTerms(t))))];
+}
+
+/** True when the text contains every term (in any spelling, or by a related name). */
 export function matchesAll(text: string, terms: string[]): boolean {
   const low = text.toLowerCase();
-  return terms.every((t) => low.includes(t));
+  return terms.every((t) => {
+    const m = matcher(t);
+    return m.typed.test(low) || !!m.related?.test(low);
+  });
 }
 
 /** Where each term occurs in the text, merged, for highlighting. */
@@ -56,7 +105,9 @@ export function termRanges(text: string, terms: string[]): [number, number][] {
   const low = text.toLowerCase();
   const found: [number, number][] = [];
   for (const t of terms) {
-    for (let i = low.indexOf(t); i >= 0; i = low.indexOf(t, i + t.length)) found.push([i, i + t.length]);
+    const m = matcher(t);
+    for (const hit of low.matchAll(m.typed)) found.push([hit.index, hit.index + hit[0].length]);
+    if (m.related) for (const hit of low.matchAll(m.related)) found.push([hit.index + hit[1].length, hit.index + hit[0].length]);
   }
   found.sort((a, b) => a[0] - b[0]);
   const merged: [number, number][] = [];

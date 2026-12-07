@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { canonicalName } from '../../lib/remedyName';
-import { termRanges } from './textSearch';
+import { relatedOf, termRanges } from './textSearch';
 import type { TextGroup } from './useTextSearch';
 
 /** Lines shown at most; the count above the results says how many matched. */
@@ -46,8 +46,14 @@ export function TextSearchResults({
     left -= hits.length;
     return [{ ...g, hits }];
   });
+  const related = relatedOf(terms);
   return (
     <div>
+      {related.length > 0 && (
+        <p className="mb-2 text-sm text-ink/70">
+          Also finding related terms: {related.join(', ')}. Put a word in quotes to find only that word.
+        </p>
+      )}
       <p className="mb-3 text-sm text-ink/70" aria-live="polite">
         {total === 0
           ? 'No lines contain all of these words.'
