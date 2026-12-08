@@ -1,5 +1,6 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { commonRoom } from '../../lib/commonRoom';
+import type { TextbookTerms } from './textbookLink';
 import type { Textbook } from './types';
 
 /** Course textbooks, kept in Common Room's private "textbooks" storage: only signed-in accounts can read them. */
@@ -23,6 +24,14 @@ const textbookQuery = (id: string, enabled: boolean) => ({
 
 export const useTextbook = (id: string, signedIn: boolean) => useQuery(textbookQuery(id, signedIn));
 
-/** Every textbook (undefined until each has loaded). */
-export const useAllTextbooks = (enabled: boolean) =>
-  useQueries({ queries: TEXTBOOKS.map((b) => textbookQuery(b.id, enabled)) }).map((q) => q.data);
+/** The terms of the reference books that the textbooks cover (public/textbook-terms.json, ~30 KB). */
+export const useTextbookTerms = () =>
+  useQuery({
+    queryKey: ['textbook-terms'],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const res = await fetch(`${import.meta.env.BASE_URL}textbook-terms.json`);
+      if (!res.ok) throw new Error(`textbook-terms.json: ${res.status}`);
+      return (await res.json()) as TextbookTerms;
+    },
+  });

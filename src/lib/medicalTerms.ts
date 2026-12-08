@@ -36,6 +36,7 @@ const SPELLING: string[][] = [
   ['labour', 'labor'],
   ['colour', 'color'],
   ['aneuris', 'aneurys'],
+  ['empyaem', 'empyem'],
 ];
 
 /**
@@ -207,6 +208,7 @@ const RELATED: string[][] = [
   ['asphyxia', 'suffocation'],
   ['cyanosis', 'blue disease', 'morbus coeruleus'],
   ['pleurisy', 'pleuritis'],
+  ['empyema', 'empyaemia'],
   ['pneumonia', 'lung fever', 'peripneumonia', 'inflammation of the lungs', 'pneumonitis'],
   ['bronchopneumonia', 'broncho-pneumonia', 'capillary bronchitis'],
   ['bronchitis', 'bronchial catarrh'],

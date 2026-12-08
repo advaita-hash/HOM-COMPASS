@@ -26,9 +26,8 @@ import { RemedyNotepad } from '../notepad/RemedyNotepad';
 import { noteHref } from '../notepad/links';
 import { BookNotepad } from '../notepad/BookNotepad';
 import { useTextSelection } from '../notepad/useTextSelection';
-import { useCommonRoomSession } from '../notes/useCommonRoom';
-import { textbookLink, topicOf } from '../textbooks/textbookLink';
-import { useAllTextbooks } from '../textbooks/useTextbook';
+import { linkFromIndex, topicOf } from '../textbooks/textbookLink';
+import { useTextbookTerms } from '../textbooks/useTextbook';
 import { type StickyCloseOptions, StickyNotePopover } from '../notepad/StickyNotePopover';
 import { toneOf } from '../notepad/noteColors';
 import { TourButton } from '../tour/TourButton';
@@ -668,19 +667,17 @@ export default function BookReaderPage() {
     },
     [blocks, bookId, slug],
   );
-  // signed in: room beside "Add note" for "In textbooks"
-  const session = useCommonRoomSession();
   const { selection, clear: clearSelection } = useTextSelection(
     textRef,
     scrollerRef,
     view === 'full' && !notesTab,
     toPlace,
-    session ? 290 : undefined,
+    290, // room beside "Add note" for "In textbooks"
   );
-  // the selected word in the course textbooks (both download once, on the first selection)
+  // the selected word, looked up in the cross-index of terms the textbooks cover
   const topic = topicOf(selection?.place.quote);
-  const [textbookA, textbookB] = useAllTextbooks(!!session && !!topic);
-  const textbookHref = useMemo(() => (topic ? textbookLink([textbookA, textbookB], topic) : null), [topic, textbookA, textbookB]);
+  const textbookTerms = useTextbookTerms();
+  const textbookHref = topic ? linkFromIndex(textbookTerms.data, topic) : null;
 
   const chapter = useMemo(
     () =>
