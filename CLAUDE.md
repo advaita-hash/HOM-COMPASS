@@ -14,3 +14,7 @@ Always use the `coding-guidelines` skill for any code change, review or plan:
 - Simplicity first: the minimum code that solves the request, nothing speculative.
 - Surgical changes: every changed line traces to the request; mention unrelated issues instead of fixing them.
 - Goal-driven: define how success is checked, and verify before calling work done.
+
+# Shipping changes
+
+Merge changes directly into `main` once the checks pass (tests, type-check, lint, tour check, build); don't open pull requests.
