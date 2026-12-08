@@ -102,6 +102,14 @@ export default {
       body: 'Read whole materia medica books, like Boericke, Tyler, Allen and Farrington, one remedy at a time.',
     },
     {
+      id: 'textbooks',
+      target: 'nav-textbooks',
+      menu: 'open',
+      placement: 'right',
+      title: 'Textbooks',
+      body: 'Search the course textbooks for where a topic is defined and discussed. Sign in with Common Room to use them.',
+    },
+    {
       id: 'library',
       target: 'nav-library',
       menu: 'open',

@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, FlaskConical, Loader2, NotebookPen, Search } from 'lucide-react';
+import { ChevronLeft, FlaskConical, GraduationCap, Loader2, NotebookPen, Search } from 'lucide-react';
 import { SearchX } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { REMEDIES, getRemedyById } from '../../data/remedies';
@@ -108,6 +108,9 @@ function RemedyBrowser() {
             {loading ? 'Loading remedies…' : `${entries.length} remedies across ${BOOKS.length + 1} sources`}
           </p>
         </div>
+        <Link to="/textbooks" className="btn-secondary shrink-0">
+          <GraduationCap className="h-4 w-4" aria-hidden /> Textbooks
+        </Link>
         <TourButton tour="materia-medica" />
       </header>
 

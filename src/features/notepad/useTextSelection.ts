@@ -62,10 +62,14 @@ export function useTextSelection(
   scroller: RefObject<HTMLElement>,
   enabled: boolean,
   toPlace: (blockKey: string, start: number, end: number) => NotePlace | null,
+  /** Width of what floats at the selection, to keep it inside the column. */
+  pillWidth = PILL_W,
 ) {
   const [sel, setSel] = useState<PassageSelection | null>(null);
   const toPlaceRef = useRef(toPlace);
   toPlaceRef.current = toPlace;
+  const widthRef = useRef(pillWidth);
+  widthRef.current = pillWidth;
 
   const clear = useCallback(() => setSel(null), []);
 
@@ -115,7 +119,7 @@ export function useTextSelection(
       if (view && (rect.bottom < view.top || rect.top > view.bottom)) return null;
       // kept inside the reading column
       const col = el.getBoundingClientRect();
-      const half = PILL_W / 2;
+      const half = widthRef.current / 2;
       const x = Math.min(Math.max(rect.left + rect.width / 2, col.left + half), col.right - half);
       const top = Math.max(view?.top ?? 0, 0) + 8;
       if (pointer === 'mouse' && rect.top - GAP - PILL_H >= top) return { place, x, y: rect.top - GAP - PILL_H };
