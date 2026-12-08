@@ -34,7 +34,8 @@ def parse_index(blocks):
 
 
 def pack(src, book_id, title, author):
-    blocks = json.load(open(src))['blocks']
+    data = json.load(open(src))
+    blocks = data['blocks']
     chapters, paths, path_at, out = {}, [], {}, []
     for b in blocks:
         if not b['ch'] or b['chapter'] in SKIP or b['kind'] == 'cap':
@@ -54,7 +55,8 @@ def pack(src, book_id, title, author):
         'id': book_id, 'title': title, 'author': author,
         'chapters': [{'n': n, 'title': t} for n, t in chapters.items()],
         'paths': paths, 'blocks': out,
-        'index': parse_index([b for b in blocks if b['chapter'] == 'Index' and b['kind'] == 'body']),
+        # extract_scan.py parses its book's index itself
+        'index': data.get('index') or parse_index([b for b in blocks if b['chapter'] == 'Index' and b['kind'] == 'body']),
     }
 
 

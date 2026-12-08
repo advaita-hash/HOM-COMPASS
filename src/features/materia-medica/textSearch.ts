@@ -57,7 +57,8 @@ export function termsOf(query: string): string[] {
 }
 
 // a space in a name also matches a hyphen ("whooping-cough")
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+');
+// …and a straight apostrophe a curly one ("pott’s disease")
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+').replace(/'/g, "['’]");
 
 // Matchers run on lower-cased text: a case-insensitive regex is 20× slower here.
 /** A plural's singular ("diseases" → "disease"), so either form finds both; else the word. */

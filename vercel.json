@@ -7,6 +7,10 @@
     "api/ask.ts": {
       "maxDuration": 60,
       "includeFiles": "public/books/**"
+    },
+    "api/rubrics.ts": {
+      "maxDuration": 60,
+      "includeFiles": "public/repertory/kent.json"
     }
   },
   "headers": [
