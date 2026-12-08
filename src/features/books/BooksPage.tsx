@@ -30,6 +30,9 @@ export default function BooksPage() {
             Full-text materia medica, searchable by remedy.
           </p>
         </div>
+        <Link to="/textbooks" className="btn-secondary shrink-0">
+          <GraduationCap className="h-4 w-4" aria-hidden /> Textbooks
+        </Link>
         <TourButton tour="books" />
       </header>
 
