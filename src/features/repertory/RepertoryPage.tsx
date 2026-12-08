@@ -128,6 +128,9 @@ export default function RepertoryPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <RepertorySelect />
+          <Link to="/rubrics-from-text" className="btn-secondary">
+            From old text
+          </Link>
           <Link to="/analysis" data-tour="repertory-worksheet" className="btn-primary">
             Open case
             {count > 0 && (

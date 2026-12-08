@@ -41,6 +41,7 @@ const ComparePage = lazy(() => import('./features/compare/ComparePage'));
 const HelpPage = lazy(() => import('./features/tour/HelpPage'));
 const AskPage = lazy(() => import('./features/ask/AskPage'));
 const TextbooksPage = lazy(() => import('./features/textbooks/TextbooksPage'));
+const RubricsFromTextPage = lazy(() => import('./features/rubrics/RubricsFromTextPage'));
 import { TourOverlay } from './features/tour/TourOverlay';
 import { useWelcomeTour } from './features/tour/usePageTour';
 import { useCompare } from './features/compare/compareStore';
@@ -393,6 +394,7 @@ export default function App() {
             <Route path="/help" element={<HelpPage />} />
             <Route path="/ask" element={<AskPage />} />
             <Route path="/textbooks" element={<TextbooksPage />} />
+            <Route path="/rubrics-from-text" element={<RubricsFromTextPage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
           </Suspense>
