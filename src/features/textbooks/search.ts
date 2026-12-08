@@ -59,7 +59,8 @@ function headingMatches(book: Textbook, terms: string[], queryWords: number) {
 
 /**
  * Pages the book's index gives for the topic, with a weight: the first page of
- * a range ("66-77") is where it is mainly covered; "definition of" says so.
+ * a range ("66-77") is where it is mainly covered, as is an entry's only page;
+ * "definition of" says so.
  */
 function indexPages(book: Textbook, terms: string[], queryWords: number): Map<number, number> {
   const pages = new Map<number, number>();
@@ -68,13 +69,14 @@ function indexPages(book: Textbook, terms: string[], queryWords: number): Map<nu
     const [main, sub] = label.split(': ');
     if (sub && !/^definition/.test(sub)) continue;
     if (!startsWords(main, terms) || wordsIn(main.replace(/\(.*?\)/g, '')) - queryWords > 1) continue;
-    for (const part of list.split(',')) {
+    const parts = list.split(',');
+    for (const part of parts) {
       const m = /^(\d+)(?:-(\d+))?$/.exec(part); // "55t" and "52f" are tables and figures
       if (!m) continue;
       const from = +m[1];
       // "604-9" ends at 609, "800-01" at 801
       const to = m[2] ? +(m[1].slice(0, m[1].length - m[2].length) + m[2]) : from;
-      add(from, sub ? 6 : m[2] ? 4 : 2);
+      add(from, sub ? 6 : m[2] || parts.length === 1 ? 4 : 2);
       for (let p = from + 1; p <= to && p < from + 60; p++) add(p, 1);
     }
   }
@@ -85,14 +87,15 @@ export function findTopic(book: Textbook, query: string): TopicResult {
   const terms = termsOf(query);
   const found = rank(book, terms, wordsIn(query));
   if (found.defined.length || found.sections.length || terms.length !== 1) return found;
-  // the book never heads a section with the typed word: try its other names ("dropsy" → oedema)
+  // the book never heads a section with the typed word: try its other names ("dropsy" → oedema),
+  // preferring one the book heads a section with ("phthisis" → tuberculosis, not consumption)
+  let best: (TopicResult & { via: string }) | null = null;
   for (const name of relatedOf(terms)) {
     const other = rank(book, termsOf(name), wordsIn(name));
-    if (other.defined.length || other.sections.length) {
-      return { ...other, mentions: found.mentions.filter((i) => !other.defined.includes(i)), via: name };
-    }
+    const rank2 = (r: TopicResult) => (r.sections.length ? 2 : 0) + (r.defined.length ? 1 : 0);
+    if (rank2(other) > (best ? rank2(best) : 0)) best = { ...other, via: name };
   }
-  return found;
+  return best ? { ...best, mentions: found.mentions.filter((i) => !best.defined.includes(i)) } : found;
 }
 
 function rank(book: Textbook, terms: string[], queryWords: number): TopicResult {

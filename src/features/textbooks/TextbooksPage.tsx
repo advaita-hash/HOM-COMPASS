@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, GraduationCap, Loader2, Search } from 'lucide-react';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Marked } from '../materia-medica/TextSearchResults';
 import { relatedOf, termRanges, termsOf } from '../materia-medica/textSearch';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
@@ -196,10 +197,11 @@ export default function TextbooksPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const deferred = useDeferredValue(query);
-  const meta = TEXTBOOKS[0];
+  const meta = TEXTBOOKS.find((b) => b.id === params.get('book')) ?? TEXTBOOKS[0];
   const book = useTextbook(meta.id, !!session);
   const at = params.get('at');
-  const link = (extra: Record<string, string>) => `/textbooks?${new URLSearchParams({ ...(query ? { q: query } : {}), ...extra })}`;
+  const keep = { ...(meta !== TEXTBOOKS[0] ? { book: meta.id } : {}), ...(query ? { q: query } : {}) };
+  const link = (extra: Record<string, string>) => `/textbooks?${new URLSearchParams({ ...keep, ...extra })}`;
 
   return (
     <div className="mx-auto max-w-3xl p-6 md:p-8">
@@ -207,9 +209,7 @@ export default function TextbooksPage() {
         <GraduationCap className="mt-1 h-6 w-6 shrink-0 self-start text-brand-600" aria-hidden />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold text-slate-800">Textbooks</h1>
-          <p className="text-sm text-ink/70">
-            {meta.title}, {meta.author}. Find where a topic is defined, discussed and mentioned.
-          </p>
+          <p className="text-sm text-ink/70">Find where a topic is defined, discussed and mentioned.</p>
         </div>
       </header>
 
@@ -229,11 +229,22 @@ export default function TextbooksPage() {
         <SectionView book={book.data} at={+at} depth={+(params.get('d') ?? 1)} query={query} back={link({})} />
       ) : (
         <>
+          <SegmentedControl
+            className="mb-2"
+            ariaLabel="Textbook"
+            value={meta.id}
+            // the search carries over to the other book
+            onChange={(id) => setParams({ ...(id !== TEXTBOOKS[0].id ? { book: id } : {}), ...(query ? { q: query } : {}) }, { replace: true })}
+            options={TEXTBOOKS.map((b) => ({ value: b.id, label: b.label }))}
+          />
+          <p className="mb-3 text-xs text-ink/70">
+            {meta.title}, {meta.author}
+          </p>
           <div className="relative mb-4">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
             <input
               value={query}
-              onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+              onChange={(e) => setParams({ ...(meta !== TEXTBOOKS[0] ? { book: meta.id } : {}), ...(e.target.value ? { q: e.target.value } : {}) }, { replace: true })}
               type="search"
               aria-label="Search the textbook"
               placeholder="A topic, e.g. oedema, thrombosis…"

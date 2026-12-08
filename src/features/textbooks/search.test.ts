@@ -42,6 +42,19 @@ describe('findTopic', () => {
     expect(pages(old.defined)[0]).toBe('80');
   });
 
+  it('falls back to the related name the book heads a section with', () => {
+    const tb: Textbook = {
+      ...book,
+      paths: [['COMPLEMENT'], ['TUBERCULOSIS']],
+      blocks: [
+        { c: 1, p: '10', h: 0, t: 'Consumption of complement is measured in the test.' },
+        { c: 1, p: '20', h: 1, t: 'Tuberculosis is a chronic infection caused by mycobacteria.' },
+      ],
+      index: [],
+    };
+    expect(findTopic(tb, 'phthisis')).toMatchObject({ via: 'tuberculosis', defined: [1] });
+  });
+
   it('takes a bold opening term as the topic', () => {
     expect(pages(findTopic(book, 'brown induration').defined)).toEqual(['81']);
   });
