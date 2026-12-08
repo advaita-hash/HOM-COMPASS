@@ -22,6 +22,7 @@ describe('textbook link from selected words', () => {
     expect(linkFromIndex(index, 'tetanus')).toBe('/textbooks?book=microbiology&q=tetanus');
     expect(linkFromIndex(index, 'dropsy')).toContain('book=pathology'); // an old name, via oedema
     expect(linkFromIndex(index, 'extremely')).toBeNull(); // mentioned in passing is not covered
+    for (const w of ['normally', 'total', 'window']) expect(linkFromIndex(index, w)).toBeNull(); // everyday words that are headings
     expect(linkFromIndex(undefined, 'Metastasis')).toBeNull();
   });
 });

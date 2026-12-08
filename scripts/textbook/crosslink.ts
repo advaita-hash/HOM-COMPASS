@@ -64,7 +64,12 @@ for (const b of books) {
 const inVocab = (w: string) => vocab.has(w) || vocab.has(w.replace(/(?:es|s)$/, '')) || vocab.has(`${w}s`);
 const namesOf = (term: string) => [...spellings(term), ...relatedTerms(term).flatMap(spellings)];
 const mayMatch = (term: string) => namesOf(term).some((s) => (s.includes(' ') ? pairs.has(s) : inVocab(s)));
-const isTopic = (term: string) => namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
+// everyday words that happen to be headings ("normally", "total"), listed by hand
+const NOT_TOPICS = new Set(
+  fs.readFileSync('scripts/textbook/not-topics.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')),
+);
+const isTopic = (term: string) =>
+  !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
 
 // every word and two-word term in the reference books
 const candidates = new Set<string>();
