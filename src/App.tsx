@@ -8,6 +8,7 @@ import {
   CircleHelp,
   Compass,
   FlaskConical,
+  GraduationCap,
   LayoutDashboard,
   Library,
   Menu,
@@ -79,6 +80,7 @@ const NAV: readonly {
   { to: '/compare', label: 'Compare', icon: Columns3, tour: 'nav-compare' },
   { to: '/my-notes', label: 'My notes', icon: NotebookPen, tour: 'nav-my-notes' },
   { to: '/books', label: 'Reference Books', icon: BookText, tour: 'nav-books' },
+  { to: '/textbooks', label: 'Textbooks', icon: GraduationCap, tour: 'nav-textbooks' },
   { to: '/library', label: 'Library', icon: Library, tour: 'nav-library' },
   // Built from the 55-rubric sample repertory, not the full Kent repertory.
   { to: '/graph', label: 'Knowledge Graph', icon: Network, tour: 'nav-graph', demo: true },

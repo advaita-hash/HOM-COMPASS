@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, List, Loader2, NotebookPen, Search, StickyNote } from 'lucide-react';
+import { ChevronLeft, GraduationCap, List, Loader2, NotebookPen, Search, StickyNote } from 'lucide-react';
 import { getBookMeta, useBook } from './booksIndex';
 import { DrugPictureView, RemedyHeading } from './DrugPictureView';
 import { canonicalName } from '../../lib/remedyName';
@@ -26,6 +26,9 @@ import { RemedyNotepad } from '../notepad/RemedyNotepad';
 import { noteHref } from '../notepad/links';
 import { BookNotepad } from '../notepad/BookNotepad';
 import { useTextSelection } from '../notepad/useTextSelection';
+import { useCommonRoomSession } from '../notes/useCommonRoom';
+import { textbookLink, topicOf } from '../textbooks/textbookLink';
+import { useAllTextbooks } from '../textbooks/useTextbook';
 import { type StickyCloseOptions, StickyNotePopover } from '../notepad/StickyNotePopover';
 import { toneOf } from '../notepad/noteColors';
 import { TourButton } from '../tour/TourButton';
@@ -665,12 +668,19 @@ export default function BookReaderPage() {
     },
     [blocks, bookId, slug],
   );
+  // signed in: room beside "Add note" for "In textbooks"
+  const session = useCommonRoomSession();
   const { selection, clear: clearSelection } = useTextSelection(
     textRef,
     scrollerRef,
     view === 'full' && !notesTab,
     toPlace,
+    session ? 290 : undefined,
   );
+  // the selected word in the course textbooks (both download once, on the first selection)
+  const topic = topicOf(selection?.place.quote);
+  const [textbookA, textbookB] = useAllTextbooks(!!session && !!topic);
+  const textbookHref = useMemo(() => (topic ? textbookLink([textbookA, textbookB], topic) : null), [topic, textbookA, textbookB]);
 
   const chapter = useMemo(
     () =>
@@ -895,22 +905,33 @@ export default function BookReaderPage() {
       {/* "Add note" for the selected words (placed by useTextSelection: below
           the selection on touch, clear of the native callout) */}
       {selection && (
-        <button
-          type="button"
-          data-tour="book-reader-add-note"
-          // keep the selection when clicked with a mouse
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            setPending(selection.place);
-            openNotes('remedy');
-            window.getSelection()?.removeAllRanges();
-            clearSelection();
-          }}
-          style={{ left: selection.x, top: selection.y }}
-          className="material-thick fixed z-40 inline-flex h-11 -translate-x-1/2 animate-fade-in items-center gap-2 whitespace-nowrap rounded-full border border-ink/10 px-4 text-subhead font-semibold text-brand-600 shadow-float"
-        >
-          <StickyNote className="h-4 w-4" /> Add note
-        </button>
+        <div style={{ left: selection.x, top: selection.y }} className="fixed z-40 flex -translate-x-1/2 animate-fade-in gap-2">
+          <button
+            type="button"
+            data-tour="book-reader-add-note"
+            // keep the selection when clicked with a mouse
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setPending(selection.place);
+              openNotes('remedy');
+              window.getSelection()?.removeAllRanges();
+              clearSelection();
+            }}
+            className="material-thick inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-ink/10 px-4 text-subhead font-semibold text-brand-600 shadow-float"
+          >
+            <StickyNote className="h-4 w-4" /> Add note
+          </button>
+          {textbookHref && (
+            <Link
+              to={textbookHref}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => window.getSelection()?.removeAllRanges()}
+              className="material-thick inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-ink/10 px-4 text-subhead font-semibold text-brand-600 shadow-float"
+            >
+              <GraduationCap className="h-4 w-4" aria-hidden /> In textbooks
+            </Link>
+          )}
+        </div>
       )}
 
       {/* A pinned note, opened from its marker, "Show in text" or a ?note= link */}
