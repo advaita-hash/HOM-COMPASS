@@ -1,21 +1,32 @@
+/** æ/œ spelled out, single spaces, no punctuation around it; capitals kept. */
+export const tidyTerm = (s: string) =>
+  s
+    .replace(/æ/g, 'ae').replace(/Æ/g, 'Ae').replace(/œ/g, 'oe').replace(/Œ/g, 'Oe')
+    .replace(/[’]/g, "'").replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '').replace(/\s+/g, ' ');
+
+/** A term in lower case, tidied: how the cross-index script compares words. */
+export const termKey = (s: string) => tidyTerm(s).toLowerCase();
+
 /**
- * The form a term is looked up by in public/textbook-terms.json: lower case,
- * æ/œ spelled out, single spaces, no punctuation around it.
+ * The form a term is looked up by in public/textbook-terms.json: a single word
+ * in lower case, a phrase of several words exactly as written (capitals count).
  */
-export const termKey = (s: string) =>
-  s.toLowerCase().replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/[’]/g, "'").replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '').replace(/\s+/g, ' ');
+export const indexKey = (s: string) => {
+  const t = tidyTerm(s);
+  return t.includes(' ') ? t : t.toLowerCase();
+};
 
 /** The cross-index of reference-book terms the textbooks cover (scripts/textbook/crosslink.ts). */
 export interface TextbookTerms {
   /** Textbook ids; a term's value is an index into this list. */
   books: string[];
-  /** termKey(term) → the book that covers it best. */
+  /** indexKey(term) → the book that covers it best. */
   terms: Record<string, number>;
 }
 
 /** The Textbooks screen for a selected term, when the cross-index has it. */
 export function linkFromIndex(index: TextbookTerms | undefined, topic: string): string | null {
-  const book = index?.books[index.terms[termKey(topic)] ?? -1];
+  const book = index?.books[index.terms[indexKey(topic)] ?? -1];
   return book ? `/textbooks?${new URLSearchParams({ book, q: topic })}` : null;
 }
 

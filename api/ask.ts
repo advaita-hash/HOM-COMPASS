@@ -10,10 +10,10 @@ import { clientIp, commonRoomUser, json, takeFreeQuestion } from './_tier';
 // the lines it used. Vercel function: POST /api/ask {question}, with an
 // optional `Authorization: Bearer <Common Room access token>`.
 //
-//   free     Claude Haiku 5.5 · Allen and Tyler · FREE_DAILY_LIMIT a day
+//   free     Claude Haiku 5.5 · Allen and Tyler · FREE_DAILY a day (src/features/ask/freeDaily.ts)
 //   premium  Claude Opus 5.5  · all four books  · Common Room Premium
 //
-// Environment: ANTHROPIC_API_KEY (required), FREE_DAILY_LIMIT (default 2).
+// Environment: ANTHROPIC_API_KEY (required).
 // The response is NDJSON, one event per line:
 //   {t:'sources', tier, docs}  the passages sent, with their line places
 //   {t:'text', i, d}           answer text for block i

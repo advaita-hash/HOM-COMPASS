@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Crown, ListTree, Loader2, Plus } from 'lucide-react';
-import { COMMON_ROOM_URL } from '../../lib/commonRoom';
+import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
 import { FREE_DAILY, freeLeft, useAsk } from '../ask/askStore';
@@ -21,7 +21,7 @@ const EXAMPLE =
   'Violent cephalalgia in the occiput, aggravated by the slightest motion, accompanied by profuse lachrymation and great melancholia.';
 
 const MESSAGES: Record<string, string> = {
-  limit: `You’ve used today’s ${FREE_DAILY} free requests (Rubrics from old text and Ask the books share them). They come back tomorrow (midnight UTC); Premium is unlimited.`,
+  limit: `You’ve used today’s ${FREE_DAILY} free requests (Rubrics from old text and Ask the books share them). They come back tomorrow (midnight UTC).`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'bad-text': 'Please paste 3 to 1,500 characters of text.',
   refused: 'The assistant couldn’t help with this text. Try rewording it.',
@@ -108,12 +108,14 @@ export default function RubricsFromTextPage() {
             <span className="text-ink/80">
               <span className="font-medium text-ink/90">Free</span> · {left} of {FREE_DAILY} free requests left today, shared with Ask the books
             </span>
-            <button type="button" className="tap ml-auto font-medium text-brand-700 hover:underline" aria-expanded={unlockOpen} onClick={() => setUnlockOpen((o) => !o)}>
-              Get Premium
-            </button>
+            {PREMIUM_ON_SALE && (
+              <button type="button" className="tap ml-auto font-medium text-brand-700 hover:underline" aria-expanded={unlockOpen} onClick={() => setUnlockOpen((o) => !o)}>
+                Get Premium
+              </button>
+            )}
           </>
         )}
-        {!premium && unlockOpen && (
+        {!premium && PREMIUM_ON_SALE && unlockOpen && (
           <div className="w-full border-t border-ink/10 pt-3">
             {!session ? (
               <CommonRoomSignIn intro="Premium comes with Common Room Premium. Sign in with your Common Room account to use it." />

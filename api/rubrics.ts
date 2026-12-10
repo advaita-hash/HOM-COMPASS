@@ -11,7 +11,7 @@ import { clientIp, commonRoomUser, json, takeFreeQuestion } from './_tier';
 // there, by id and exact text, are returned. Vercel function:
 // POST /api/rubrics {text}, optional `Authorization: Bearer <Common Room token>`.
 //
-//   free     Claude Haiku 5.5 · FREE_DAILY_LIMIT a day
+//   free     Claude Haiku 5.5 · FREE_DAILY a day (src/features/ask/freeDaily.ts)
 //   premium  Claude Opus 5.5  · Common Room Premium
 //
 // Response: {tier, rubrics: [{phrase, meaning, id, rubric, remedies, reason}],

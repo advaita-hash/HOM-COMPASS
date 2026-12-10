@@ -1,12 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistedObject, safeStorage } from '../../lib/safeStorage';
+import { FREE_DAILY } from './freeDaily';
 
-/**
- * Free requests a day on this device, shared by Ask the books and Rubrics from old
- * text (the server counts the same allowance per account or network).
- */
-export const FREE_DAILY = 2;
+// counted here on the device; the server counts the same allowance per account or network
+export { FREE_DAILY };
 
 // the server's day (UTC), so this counter refills when the server's does
 const today = () => new Date().toISOString().slice(0, 10);

@@ -7,7 +7,7 @@ import { DISCLAIMER } from '../../components/ClinicalDisclaimer';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 import { FREE_DAILY, freeLeft, useAsk } from './askStore';
-import { COMMON_ROOM_URL } from '../../lib/commonRoom';
+import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 
@@ -29,7 +29,7 @@ interface Cite {
 const EXAMPLES = ['Compare Apis and Apocynum in dropsy', 'Drug picture of Alumina', 'Baptisia in fever'];
 
 const MESSAGES: Record<string, string> = {
-  limit: `You've used today's ${FREE_DAILY} free requests (Ask the books and Rubrics from old text share them). They come back tomorrow (midnight UTC); Premium is unlimited.`,
+  limit: `You've used today's ${FREE_DAILY} free requests (Ask the books and Rubrics from old text share them). They come back tomorrow (midnight UTC).`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'no-passages': 'None of the books in your plan has a chapter or line about this. Try naming the remedies, e.g. “Compare Apis and Apocynum in dropsy”.',
   'bad-question': 'Please ask a question of 3 to 600 characters.',
@@ -188,17 +188,19 @@ export default function AskPage() {
               <span className="font-medium text-ink/90">Free</span> · Allen and Tyler ·{' '}
               {left} of {FREE_DAILY} free requests left today, shared with Rubrics from old text
             </span>
-            <button
-              type="button"
-              className="tap ml-auto font-medium text-brand-700 hover:underline"
-              aria-expanded={unlockOpen}
-              onClick={() => setUnlockOpen((o) => !o)}
-            >
-              Unlock all four books
-            </button>
+            {PREMIUM_ON_SALE && (
+              <button
+                type="button"
+                className="tap ml-auto font-medium text-brand-700 hover:underline"
+                aria-expanded={unlockOpen}
+                onClick={() => setUnlockOpen((o) => !o)}
+              >
+                Unlock all four books
+              </button>
+            )}
           </>
         )}
-        {!premium && unlockOpen && (
+        {!premium && PREMIUM_ON_SALE && unlockOpen && (
           <div className="w-full border-t border-ink/10 pt-3">
             {!session ? (
               <CommonRoomSignIn intro="Premium comes with Common Room Premium. Sign in with your Common Room account to ask from all four books with no daily limit." />

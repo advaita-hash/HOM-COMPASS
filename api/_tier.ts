@@ -1,3 +1,4 @@
+import { FREE_DAILY } from '../src/features/ask/freeDaily';
 import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from '../src/lib/commonRoomConfig';
 
 // Shared by the assistants (api/ask.ts, api/rubrics.ts): who is asking, whether
@@ -11,11 +12,10 @@ import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from '../src/li
  */
 const freeUse = new Map<string, { day: string; n: number }>();
 export function takeFreeQuestion(who: string): boolean {
-  const limit = Number(process.env.FREE_DAILY_LIMIT ?? 2);
   const day = new Date().toISOString().slice(0, 10);
   const u = freeUse.get(who);
   const n = u && u.day === day ? u.n : 0;
-  if (n >= limit) return false;
+  if (n >= FREE_DAILY) return false;
   freeUse.set(who, { day, n: n + 1 });
   return true;
 }

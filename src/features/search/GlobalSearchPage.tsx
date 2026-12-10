@@ -6,7 +6,7 @@ import { useQueries } from '@tanstack/react-query';
 import { BOOKS, bookQueryOptions } from '../books/booksIndex';
 import { useRepertory } from '../repertory/repertoryData';
 import { canonicalName } from '../../lib/remedyName';
-import { spellings } from '../../lib/medicalTerms';
+import { type Finder, finderOf } from './finder';
 import { useNotepad, type PadNote } from '../notepad/notepadStore';
 import { bookLabel, noteHref, noteTitle } from '../notepad/links';
 import { placeLabel } from '../notepad/places';
@@ -14,29 +14,20 @@ import { toneOf } from '../notepad/noteColors';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 
-/** The first place any of the spellings occurs: [index, length], or [-1, 0]. */
-function firstOf(text: string, alts: string[]): [number, number] {
-  const low = text.toLowerCase();
-  let best: [number, number] = [-1, 0];
-  for (const s of alts) {
-    const i = low.indexOf(s);
-    if (i >= 0 && (best[0] < 0 || i < best[0])) best = [i, s.length];
-  }
-  return best;
-}
-const hasAny = (text: string, alts: string[]) => firstOf(text, alts)[0] >= 0;
+const has = (text: string, find: Finder) => find(text) !== null;
 
-function snippet(text: string, alts: string[], len = 140): string {
+function snippet(text: string, find: Finder, len = 140): string {
   if (text.length <= len) return text;
-  const [i] = firstOf(text, alts);
+  const i = find(text)?.[0] ?? -1;
   // centre the match, but never leave the window short at the end
   const start = i < 0 ? 0 : Math.max(0, Math.min(i - len / 2, text.length - len));
   return (start > 0 ? '…' : '') + text.slice(start, start + len).trim() + (start + len < text.length ? '…' : '');
 }
 
-function Highlight({ text, alts }: { text: string; alts: string[] }) {
-  const [i, n] = firstOf(text, alts);
-  if (i < 0) return <>{text}</>;
+function Highlight({ text, find }: { text: string; find: Finder }) {
+  const hit = find(text);
+  if (!hit) return <>{text}</>;
+  const [i, n] = hit;
   return (
     <>
       {text.slice(0, i)}
@@ -51,8 +42,8 @@ export default function GlobalSearchPage() {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const active = q.length >= 2;
-  // every spelling the query may be printed in ("diarrhoea" also finds "diarrhea", "hemorrhoid" "hæmorrhoid")
-  const alts = useMemo(() => spellings(q), [q]);
+  // one word in every spelling ("diarrhoea" also finds "diarrhea"); several words as that exact phrase
+  const find = useMemo(() => finderOf(query), [query]);
 
   const books = useQueries({
     queries: BOOKS.map((b) => ({ ...bookQueryOptions(b.id), enabled: active })),
@@ -71,22 +62,22 @@ export default function GlobalSearchPage() {
       const body = n.body.replace(/\s+/g, ' ').trim();
       const quote = n.place?.quote;
       let hit: (typeof out)[number];
-      if (hasAny(body, alts)) hit = { note: n, snip: snippet(body, alts), inQuote: false };
-      else if (quote && hasAny(quote, alts)) hit = { note: n, snip: `“${snippet(quote, alts)}”`, inQuote: true };
+      if (has(body, find)) hit = { note: n, snip: snippet(body, find), inQuote: false };
+      else if (quote && has(quote, find)) hit = { note: n, snip: `“${snippet(quote, find)}”`, inQuote: true };
       else continue;
       total++;
       if (out.length < 20) out.push(hit);
     }
     return { shown: out, total };
-  }, [alts, active, notes]);
+  }, [find, active, notes]);
 
   const curated = useMemo(() => {
     if (!active) return [];
     return REMEDIES.filter(
       (r) =>
-        hasAny(r.name, alts) || hasAny(r.commonName, alts) || r.keynotes.some((k) => hasAny(k, alts)),
+        has(r.name, find) || has(r.commonName, find) || r.keynotes.some((k) => has(k, find)),
     ).slice(0, 8);
-  }, [alts, active]);
+  }, [find, active]);
 
   const bookHits = useMemo(() => {
     if (!active) return [];
@@ -98,10 +89,10 @@ export default function GlobalSearchPage() {
       const named: Hit[] = [];
       const mentions: Hit[] = [];
       for (const r of books[i].data?.remedies ?? []) {
-        const inName = hasAny(r.name, alts);
-        if (!inName && (mentions.length >= 20 || !hasAny(r.text, alts))) continue;
+        const inName = has(r.name, find);
+        if (!inName && (mentions.length >= 20 || !has(r.text, find))) continue;
         const flat = r.text.replace(/\s*•\s*/g, ' ');
-        (inName ? named : mentions).push({ book: meta.label, id: meta.id, slug: r.slug, name: r.name, snip: snippet(flat, alts) });
+        (inName ? named : mentions).push({ book: meta.label, id: meta.id, slug: r.slug, name: r.name, snip: snippet(flat, find) });
       }
       return [...named, ...mentions].slice(0, 20);
     });
@@ -109,19 +100,19 @@ export default function GlobalSearchPage() {
     for (let k = 0; k < 20; k++) for (const hits of perBook) if (hits[k]) out.push(hits[k]);
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alts, active, books.map((b) => b.dataUpdatedAt).join()]);
+  }, [find, active, books.map((b) => b.dataUpdatedAt).join()]);
 
   const rubricHits = useMemo(() => {
     if (!active || !rep) return [];
     const out = [];
     for (const r of rep.rubrics) {
-      if (hasAny(r.rubric, alts)) {
+      if (has(r.rubric, find)) {
         out.push(r);
         if (out.length >= 20) break; // early-break over large repertories
       }
     }
     return out;
-  }, [alts, active, rep]);
+  }, [find, active, rep]);
 
   // in-page jump links, in on-screen order; only sections with results
   const jumps = [
@@ -198,7 +189,7 @@ export default function GlobalSearchPage() {
                   </p>
                 )}
                 <p className="mt-1 break-words text-xs text-ink/70">
-                  <Highlight text={snip} alts={alts} />
+                  <Highlight text={snip} find={find} />
                 </p>
               </Link>
             ))}
@@ -232,7 +223,7 @@ export default function GlobalSearchPage() {
                   >
                     <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
                       <FlaskConical className="h-4 w-4 text-brand-500" />
-                      <Highlight text={canonicalName(r.name)} alts={alts} />
+                      <Highlight text={canonicalName(r.name)} find={find} />
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs text-ink/70">{r.essence}</p>
                   </Link>
@@ -257,7 +248,7 @@ export default function GlobalSearchPage() {
                     <span className="text-2xs uppercase tracking-wide text-ink/70">
                       {r.chapter}
                     </span>{' '}
-                    <Highlight text={r.rubric} alts={alts} />
+                    <Highlight text={r.rubric} find={find} />
                     <span className="ml-1 text-xs text-ink/70">
                       ({r.remedies.length})
                     </span>
@@ -287,7 +278,7 @@ export default function GlobalSearchPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-ink/70">
-                    <Highlight text={h.snip} alts={alts} />
+                    <Highlight text={h.snip} find={find} />
                   </p>
                 </Link>
               ))}

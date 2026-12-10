@@ -69,7 +69,7 @@ export default function BooksPage() {
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-slate-800">Textbooks</span>
           <span className="block text-sm text-ink/70">
-            Search the course textbooks for where a topic is defined and discussed. For signed-in students.
+            Search the course textbooks for where a topic is defined and discussed. For the 2nd and 3rd year groups.
           </span>
         </span>
       </Link>

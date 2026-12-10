@@ -8,7 +8,7 @@ import { RepertorySelect } from './RepertorySelect';
 import { RemedySupportModal } from './RemedySupportModal';
 import { useBindWorksheet, useWorksheet } from './worksheetStore';
 import { canonicalName } from '../../lib/remedyName';
-import { spellings } from '../../lib/medicalTerms';
+import { finderOf } from '../search/finder';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 import type { Grade, Rubric } from './types';
@@ -102,14 +102,14 @@ export default function RepertoryPage() {
   const { shown, total } = useMemo(() => {
     let rs = rep?.rubrics ?? [];
     if (chapter !== 'All') rs = rs.filter((r) => r.chapter === chapter);
-    // rubric-text search only (fast over tens of thousands of rubrics), in every spelling ("diarrhoea" finds "diarrhea")
-    const alts = q ? spellings(q) : [];
-    if (q) rs = rs.filter((r) => {
-      const low = r.rubric.toLowerCase();
-      return alts.some((s) => low.includes(s));
-    });
+    // rubric-text search only (fast over tens of thousands of rubrics): a word in every spelling
+    // ("diarrhoea" finds "diarrhea"), several words as that exact phrase
+    if (q) {
+      const find = finderOf(query);
+      rs = rs.filter((r) => find(r.rubric) !== null);
+    }
     return { shown: rs.slice(0, LIMIT), total: rs.length };
-  }, [rep, chapter, q]);
+  }, [rep, chapter, q, query]);
   const filtered = shown;
   // With tens of thousands of rubrics, require a search or chapter first.
   const needsFilter = !q && chapter === 'All' && (rep?.rubrics.length ?? 0) > LIMIT;

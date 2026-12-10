@@ -6,8 +6,8 @@ a React / Tailwind web app modelled after professional desktop platforms
 (RadarOpus, Synthesis, Hompath Firefly).
 
 > **Status: live at https://hom-compass.vercel.app.** Most pages run in the
-> browser. Ask the books and Rubrics from old text need the server functions
-> (Premium needs Common Room Premium); Textbooks need a Common Room sign-in.
+> browser. Ask the books and Rubrics from old text need the server functions;
+> Textbooks need a Common Room account in the 2nd or 3rd year group.
 
 ### Modules
 
@@ -40,13 +40,15 @@ a React / Tailwind web app modelled after professional desktop platforms
   *A Clinical Materia Medica*, served as static JSON.
 - **Ask the books**: ask a question and an AI assistant (Claude) answers from
   the reference books, citing the lines it used. Free: Allen and Tyler, a few
-  requests a day; Premium (Common Room Premium): all four books, unlimited.
+  requests a day. A Premium plan (all four books, unlimited) is built but
+  hidden until Common Room offers it (`PREMIUM_ON_SALE` in `src/lib/commonRoom.ts`).
 - **Rubrics from old text**: paste a symptom in 19th-century medical English
   and an AI assistant finds matching rubrics in Repertorium Publicum; every
   rubric is checked to exist. Shares the free daily allowance with Ask the
   books.
 - **Textbooks**: search the course textbooks (pathology, microbiology) for
-  where a topic is defined. For signed-in students only; the text is kept in
+  where a topic is defined. Only for members of the 2nd and 3rd year groups in
+  Common Room (Common Room's `is_textbook_reader()`); the text is kept in
   private storage, never in this repository. Selecting a word in a reference
   book offers "In textbooks" when a textbook covers it
   (`public/textbook-terms.json`, built by `scripts/textbook/crosslink.ts`).

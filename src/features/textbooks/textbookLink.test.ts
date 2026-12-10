@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type TextbookTerms, linkFromIndex, termKey, topicOf } from './textbookLink';
+import { type TextbookTerms, indexKey, linkFromIndex, termKey, topicOf } from './textbookLink';
 
 const index: TextbookTerms = JSON.parse(fs.readFileSync('public/textbook-terms.json', 'utf8'));
 
@@ -14,6 +14,17 @@ describe('textbook link from selected words', () => {
   it('looks a selection up as the cross-index stored it', () => {
     expect(termKey('Hæmorrhoids.')).toBe('haemorrhoids');
     expect(termKey('  Whooping   cough ')).toBe('whooping cough');
+    // a single word in any case; a phrase whole, with its capitals
+    expect(indexKey('Gout.')).toBe('gout');
+    expect(indexKey('  Herpes   zoster, ')).toBe('Herpes zoster');
+  });
+
+  it('links a phrase only whole and with the same capitals', () => {
+    expect(linkFromIndex(index, 'Herpes zoster')).toContain('book=');
+    expect(linkFromIndex(index, 'herpes zoster')).toBeNull();
+    expect(linkFromIndex(index, 'HERPES ZOSTER')).toBeNull();
+    // never from a word of a longer heading ("Lower respiratory tract" does not make "lower" a topic)
+    expect(linkFromIndex(index, 'lower')).toBeNull();
   });
 
   it('links reference-book words to the textbook that covers them', () => {

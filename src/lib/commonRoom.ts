@@ -13,6 +13,9 @@ import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from './commonR
 
 export const COMMON_ROOM_URL = 'https://common-room-six.vercel.app';
 
+/** Whether the app offers Premium. Off until Common Room has is_premium() and a way to buy it. */
+export const PREMIUM_ON_SALE = false;
+
 // localStorage that never throws (blocked site data, some private windows):
 // the sign-in is then simply not kept, instead of an uncaught SecurityError.
 const guardedStorage = {

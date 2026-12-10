@@ -1,3 +1,4 @@
+import { FREE_DAILY } from '../../ask/freeDaily';
 import type { Tour } from '../types';
 
 // The plan line, the question box, then the sources list (shown once an
@@ -13,9 +14,8 @@ export default {
     {
       id: 'plan',
       target: 'ask-plan',
-      title: 'Free or Premium',
-      body: 'Free answers use Allen and Tyler, 2 requests a day, shared with Rubrics from old text. Common Room Premium unlocks all four books, with no daily limit.',
-      tip: 'Have Common Room Premium? {Tap} Unlock all four books and sign in.',
+      title: 'Your daily requests',
+      body: `Answers use Allen and Tyler, ${FREE_DAILY} requests a day, shared with Rubrics from old text.`,
     },
     {
       id: 'question',

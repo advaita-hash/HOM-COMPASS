@@ -8,7 +8,7 @@ import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 import { useCommonRoomSession } from '../notes/useCommonRoom';
 import { findTopic } from './search';
 import type { Textbook } from './types';
-import { TEXTBOOKS, useTextbook } from './useTextbook';
+import { TEXTBOOKS, useTextbook, useTextbookAccess } from './useTextbook';
 
 /** Mentions listed at most; the heading above them gives the full count. */
 const SHOWN = 60;
@@ -191,14 +191,15 @@ function SectionView({ book, at, depth, query, back }: { book: Textbook; at: num
   );
 }
 
-/** Search the course textbooks: where a topic is defined, discussed and mentioned. Signed-in accounts only. */
+/** Search the course textbooks: where a topic is defined, discussed and mentioned. Members of the 2nd and 3rd year groups only. */
 export default function TextbooksPage() {
   const session = useCommonRoomSession();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const deferred = useDeferredValue(query);
   const meta = TEXTBOOKS.find((b) => b.id === params.get('book')) ?? TEXTBOOKS[0];
-  const book = useTextbook(meta.id, !!session);
+  const access = useTextbookAccess(session?.user.id);
+  const book = useTextbook(meta.id, access.data === true);
   const at = params.get('at');
   const keep = { ...(meta !== TEXTBOOKS[0] ? { book: meta.id } : {}), ...(query ? { q: query } : {}) };
   const link = (extra: Record<string, string>) => `/textbooks?${new URLSearchParams({ ...keep, ...extra })}`;
@@ -216,7 +217,13 @@ export default function TextbooksPage() {
       {session === undefined ? (
         <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
       ) : !session ? (
-        <CommonRoomSignIn intro="The textbooks are for signed-in students. Sign in with your Common Room account to search them." />
+        <CommonRoomSignIn intro="The textbooks are for students in the 2nd and 3rd year groups. Sign in with your Common Room account to search them." />
+      ) : access.isLoading ? (
+        <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+      ) : access.data === false ? (
+        <p role="status" className="text-sm text-ink/80">
+          The textbooks are for students in the 2nd and 3rd year groups. Join your year’s group in Common Room (ask your class for its code), then open this page again.
+        </p>
       ) : book.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-ink/70">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading {meta.title}…

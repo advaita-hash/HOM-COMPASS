@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import { relatedTerms, spellings } from '../../src/lib/medicalTerms';
 import { findTopic } from '../../src/features/textbooks/search';
-import { type TextbookTerms, termKey } from '../../src/features/textbooks/textbookLink';
+import { type TextbookTerms, indexKey, termKey, tidyTerm } from '../../src/features/textbooks/textbookLink';
 import type { Textbook } from '../../src/features/textbooks/types';
 import type { BookData } from '../../src/features/books/types';
 
@@ -31,16 +31,21 @@ const STOP = new Set(
   left right side sides same time times worse better much more less first second third least`.split(/\s+/),
 );
 const WORD = /[a-zæœ][a-zæœ'-]*[a-zæœ]/g;
+/** A word with its capitals, for phrases. */
+const CASED_WORD = /[A-Za-zÆŒæœ][A-Za-zÆŒæœ'-]*[A-Za-zÆŒæœ]/g;
 
 const books: Textbook[] = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
 if (!books.length) throw new Error('usage: crosslink.mjs <packed textbook.json>...');
 const reference: BookData[] = ['allen', 'boericke', 'farrington', 'tyler'].map((id) => JSON.parse(fs.readFileSync(`public/books/${id}.json`, 'utf8')));
 
 // what the textbooks contain, to skip candidates that cannot match; and their topics:
-// whole headings, chapter titles, index entries (and each of their comma parts) and opening terms
+// whole headings, chapter titles, index entries (each comma item of one too) and opening
+// terms. Never a part of a longer one: a phrase of several words is a topic only whole,
+// with its capitals as printed.
 const vocab = new Set<string>();
 const pairs = new Set<string>();
-const topics = new Set<string>();
+const topics = new Set<string>(); // single words, lower case
+const phraseTopics = new Set<string>(); // several words, as printed
 const collect = (t: string, into: Set<string>, alsoPairs?: Set<string>) => {
   const w = termKey(t).match(WORD) ?? [];
   w.forEach((x, i) => {
@@ -52,35 +57,36 @@ for (const b of books) {
   for (const x of b.blocks) collect(`${x.l ?? ''} ${x.t}`, vocab, pairs);
   for (const t of [...b.paths.flat(), ...b.chapters.map((c) => c.title), ...b.index.map((e) => e[0]), ...b.blocks.flatMap((x) => (x.l ? [x.l] : []))]) {
     collect(t, vocab, pairs);
-    const whole = termKey(t.replace(/^(?:\d+|[ivx]+|[a-z])[.)]\s+/i, '').replace(/\(.*?\)/g, ''));
-    const parts = whole.split(/[,:]/).map((p) => termKey(p)).filter(Boolean);
-    // an index entry "Peritonitis, tuberculous" is also the topic "tuberculous peritonitis"
-    for (const part of [whole, ...parts, parts.slice(0, 2).reverse().join(' ')]) if (part) topics.add(termKey(part));
-    // a short heading or entry also names the topic it opens with ("Gout and pseudogout", "Influenza viruses")
-    const words = whole.split(' ');
-    if (words.length <= 5) for (const n of [1, 2]) if (words.length > n) topics.add(words.slice(0, n).join(' '));
+    const whole = indexKey(t.replace(/^(?:\d+|[ivx]+|[a-z])[.)]\s+/i, '').replace(/\(.*?\)/g, ''));
+    for (const part of [whole, ...whole.split(/[,:]/).map(indexKey)]) {
+      if (part) (part.includes(' ') ? phraseTopics : topics).add(part);
+    }
   }
 }
 const inVocab = (w: string) => vocab.has(w) || vocab.has(w.replace(/(?:es|s)$/, '')) || vocab.has(`${w}s`);
 const namesOf = (term: string) => [...spellings(term), ...relatedTerms(term).flatMap(spellings)];
-const mayMatch = (term: string) => namesOf(term).some((s) => (s.includes(' ') ? pairs.has(s) : inVocab(s)));
+const mayMatch = (term: string) =>
+  term.includes(' ') ? pairs.has(termKey(term)) : namesOf(term).some((s) => (s.includes(' ') ? pairs.has(s) : inVocab(s)));
 // everyday words that happen to be headings ("normally", "total"), listed by hand
 const NOT_TOPICS = new Set(
   fs.readFileSync('scripts/textbook/not-topics.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')),
 );
 const isTopic = (term: string) =>
-  !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
+  term.includes(' ')
+    ? !NOT_TOPICS.has(termKey(term)) && spellings(term).some((s) => phraseTopics.has(s)) // the whole phrase, same capitals
+    : !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
 
-// every word and two-word term in the reference books
+// every word (lower case) and two-word term (as printed) in the reference books
 const candidates = new Set<string>();
 for (const book of reference) {
   for (const r of book.remedies) {
-    for (const sentence of termKey(r.text).split(/[.;:,!?()[\]—–]+/)) {
-      const w = sentence.match(WORD) ?? [];
+    for (const sentence of tidyTerm(r.text).split(/[.;:,!?()[\]—–]+/)) {
+      const w = sentence.match(CASED_WORD) ?? [];
       w.forEach((x, i) => {
-        if (x.length >= 4 && !STOP.has(x)) candidates.add(x);
+        const low = x.toLowerCase();
+        if (low.length >= 4 && !STOP.has(low)) candidates.add(low);
         const prev = w[i - 1];
-        if (prev && prev.length >= 3 && x.length >= 3 && !STOP.has(prev) && !STOP.has(x)) candidates.add(`${prev} ${x}`);
+        if (prev && prev.length >= 3 && x.length >= 3 && !STOP.has(prev.toLowerCase()) && !STOP.has(low)) candidates.add(`${prev} ${x}`);
       });
     }
   }
