@@ -42,7 +42,9 @@ a React / Tailwind web app modelled after professional desktop platforms
   Kent's *Lectures on Homoeopathic Materia Medica* (86 lectures), Clarke's
   *Dictionary of Practical Materia Medica*, Boger's and Lippe's materia medicas
   and Mure's Brazilian provings (`scripts/ingestion/materiamedica_info/`),
-  served as static JSON. Ask the books uses the first four.
+  served as static JSON. Ask the books uses the first four. The site's copies have
+  gaps: Kent is partial, and chapters it cuts off mid-sentence (35 in Clarke)
+  end with "[The source text ends here.]".
 - **Ask the books**: ask a question and an AI assistant (Claude) answers from
   the reference books, citing the lines it used. Free: Allen and Tyler, a few
   requests a day. A Premium plan (all four books, unlimited) is built but

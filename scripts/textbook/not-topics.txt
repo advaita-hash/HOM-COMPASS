@@ -25,6 +25,7 @@ alternative
 american
 americans
 andes
+ands
 animal
 animals
 answers
@@ -60,6 +61,7 @@ boyd
 branches
 brazilian
 bread
+broths
 brown
 brushing
 bull
@@ -68,12 +70,16 @@ bystanders
 camp
 candle
 carlton
+carpet
+carpets
 cats
 causative
 causes
+celsus
 central
 certain
 certain drugs
+cervicals
 changes
 characteristics
 charcoal
@@ -120,6 +126,7 @@ contacts
 contaminated
 control
 controls
+convalescents
 conversion
 correction
 counting
@@ -145,6 +152,7 @@ depending
 derangements
 descriptive
 deserts
+diabetics
 dilution
 dilutions
 dips
@@ -169,9 +177,11 @@ early stage
 ease
 eastern
 economy
+edward
 effect
 effective
 effects
+efficiency
 electrical
 elevation
 elevations
@@ -179,6 +189,8 @@ emerging
 emulsion
 energy
 engineering
+enriched
+eras
 european
 europeans
 examination
@@ -210,7 +222,10 @@ fried
 functions
 galen
 general
+general features
 general principles
+general properties
+generalised
 generals
 generation
 generations
@@ -228,10 +243,12 @@ group
 groups
 habitat
 habits
+haemorrhagics
 harmful
 heads
 health
 healthy
+heats
 heavy
 herds
 hess
@@ -239,6 +256,7 @@ heterogeneous
 hide
 highly
 hinge
+hippocrates
 historical
 history
 horizontal
@@ -247,6 +265,8 @@ horrors
 hospitals
 human
 humans
+hunter
+hunters
 hydrogen
 hyper
 identical
@@ -263,6 +283,7 @@ increased
 indian
 indians
 indications
+indirect
 individual
 individuals
 induced
@@ -280,11 +301,14 @@ intermediate
 internal
 interpretation
 introduction
+introductions
 inverted
 investigation
+investigations
 irons
 isolation
 james
+jenner
 john
 jumping
 keys
@@ -292,10 +316,12 @@ killed
 killing
 knocked
 laboratory
+lansing
 large
 late
 late stage
 leads
+lewis
 life
 line
 lines
@@ -305,10 +331,12 @@ local
 local effects
 local symptoms
 local treatment
+localised
 location
 loose
 loss
 losses
+louis
 lower
 lowers
 major
@@ -324,6 +352,7 @@ mechanical
 mechanism
 mechanisms
 medical
+mediterranean
 metallic
 metals
 method
@@ -346,6 +375,7 @@ modern
 moderns
 moisture
 molecular
+morgagni
 morning
 mornings
 morphologically
@@ -375,12 +405,14 @@ open
 opens
 optical
 ordinary
+organisations
 origin
 origins
 others
 outer
 oxidation
 ozone
+pancreatics
 partial
 particle
 pathologically
@@ -390,6 +422,7 @@ persistence
 personal
 phase
 physical
+pierre
 plate
 point
 points
@@ -414,6 +447,7 @@ prior
 procedure
 product
 production
+productions
 products
 properties
 proportion
@@ -423,6 +457,7 @@ pure
 purified
 quality
 quantitative
+racial
 rapid
 rapidity
 rapidly
@@ -431,6 +466,7 @@ rate
 real
 reasons
 recent
+reciprocal
 recognition
 reduced
 reducing
@@ -454,6 +490,7 @@ restricted
 restriction
 restrictions
 reverse
+revised
 richard
 rights
 risk
@@ -515,6 +552,7 @@ spreads
 stages
 standard
 states
+static
 stop
 stops
 stout
@@ -524,6 +562,7 @@ strengths
 string
 strings
 strong
+structural
 structure
 study
 subsequent
@@ -532,6 +571,7 @@ summary
 swimming
 symptoms due
 tart
+terminology
 terms
 test
 testing
@@ -542,10 +582,12 @@ thomas
 three
 total
 trace
+transformations
 transports
 traumatic causes
 trenches
 tribe
+tumour size
 type
 types
 ultimate
@@ -553,10 +595,12 @@ upper
 uses
 usual
 vacuum
+vitals
 volatile
 warm
 warms
 washing
+watson
 weak
 wear
 wears
@@ -570,3 +614,4 @@ window
 windows
 working
 young
+zones
