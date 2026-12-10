@@ -72,10 +72,15 @@ const mayMatch = (term: string) =>
 const NOT_TOPICS = new Set(
   fs.readFileSync('scripts/textbook/not-topics.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')),
 );
+// and the words named by hand that only appear inside longer headings ("gout")
+const ALSO_TOPICS = new Set(
+  fs.readFileSync('scripts/textbook/also-topics.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')),
+);
 const isTopic = (term: string) =>
-  term.includes(' ')
+  ALSO_TOPICS.has(term) ||
+  (term.includes(' ')
     ? !NOT_TOPICS.has(termKey(term)) && spellings(termKey(term)).some((s) => phraseTopics.has(s)) // the whole phrase
-    : !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
+    : !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, ''))));
 
 // every word (lower case) and two-word term (as printed) in the reference books
 const candidates = new Set<string>();

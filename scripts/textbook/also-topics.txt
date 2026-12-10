@@ -1,0 +1,6 @@
+# Single words that are textbook topics but only appear inside longer headings
+# ("Gout and pseudogout", "Influenza viruses"), so crosslink.ts would miss them.
+# Each still has to be found in a textbook to get a link. One per line, lower case.
+acne
+gout
+influenza

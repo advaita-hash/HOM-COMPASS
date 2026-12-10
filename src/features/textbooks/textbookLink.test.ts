@@ -34,6 +34,7 @@ describe('textbook link from selected words', () => {
     expect(linkFromIndex(index, 'Hæmorrhoids')).toBe('/textbooks?book=pathology&q=H%C3%A6morrhoids');
     expect(linkFromIndex(index, 'tetanus')).toBe('/textbooks?book=microbiology&q=tetanus');
     expect(linkFromIndex(index, 'dropsy')).toContain('book=pathology'); // an old name, via oedema
+    for (const w of ['gout', 'Influenza', 'acne']) expect(linkFromIndex(index, w), w).toContain('book='); // scripts/textbook/also-topics.txt
     expect(linkFromIndex(index, 'extremely')).toBeNull(); // mentioned in passing is not covered
     for (const w of ['normally', 'total', 'window']) expect(linkFromIndex(index, w)).toBeNull(); // everyday words that are headings
     expect(linkFromIndex(undefined, 'Metastasis')).toBeNull();
