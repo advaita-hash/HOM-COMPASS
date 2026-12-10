@@ -8,7 +8,7 @@ RAW, OUT = sys.argv[1], sys.argv[2]
 
 BOOKS = {
     'kent-lectures': dict(src='james-tyler-kent', title='Lectures on Homoeopathic Materia Medica', author='James Tyler Kent',
-        source='James Tyler Kent, Lectures on Homoeopathic Materia Medica (1905). Text from materiamedica.info (Remedia Homeopathy).', style='prose'),
+        source='James Tyler Kent, Lectures on Homoeopathic Materia Medica, 3rd ed. (Philadelphia: Boericke & Tafel, 1923; first published 1905). Text from materiamedica.info (Remedia Homeopathy).', style='prose'),
     'clarke': dict(src='john-henry-clarke', title='A Dictionary of Practical Materia Medica', author='John Henry Clarke',
         source='John Henry Clarke, A Dictionary of Practical Materia Medica (1900–1902). Text from materiamedica.info (Remedia Homeopathy).', style='runin'),
     'boger': dict(src='cyrus-maxwell-boger', title='Materia Medica', author='Cyrus Maxwell Boger',
@@ -25,6 +25,8 @@ def tidy_name(t):
     if t.isupper() or t == t.upper():  # "BAPTISIA" -> "Baptisia"
         t = ' '.join(w if i and w.lower() in SMALL else w.capitalize() for i, w in enumerate(t.lower().split(' ')))
         t = t.replace(' Of ', ' of ')
+    elif t == t.lower():  # "mygale lasiodora" -> "Mygale lasiodora"
+        t = t[:1].upper() + t[1:]
     return t
 
 def split_name(title):
@@ -85,6 +87,7 @@ for bid, b in BOOKS.items():
         if not os.path.exists(f): missing.append(slug); continue
         title, paras = extract(open(f, encoding='utf-8', errors='replace').read())
         if not title or not paras: missing.append(slug); continue
+        if 'act of congress' in title.lower(): continue  # the copyright page, not a chapter
         name, common = split_name(title)
         if re.match(r'^-?preface', slug): name, common = 'Preface', None
         s = slugify(name) or slugify(slug)
