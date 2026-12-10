@@ -32,6 +32,7 @@ import { type StickyCloseOptions, StickyNotePopover } from '../notepad/StickyNot
 import { toneOf } from '../notepad/noteColors';
 import { TourButton } from '../tour/TourButton';
 import { usePageTour } from '../tour/usePageTour';
+import { prefersReducedMotion } from '../tour/dom';
 
 // ---------------------------------------------------------------------------
 // Notes in the reader. URL contract (other pages link here):
@@ -553,7 +554,7 @@ export default function BookReaderPage() {
   useEffect(() => {
     if (!found || view !== 'full') return;
     const t = window.setTimeout(
-      () => scrollerRef.current?.querySelector('[data-find]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+      () => scrollerRef.current?.querySelector('[data-find]')?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
       80,
     );
     return () => window.clearTimeout(t);
@@ -616,7 +617,7 @@ export default function BookReaderPage() {
       if (marker && ids?.length) {
         marker.focus({ preventScroll: true });
         setSticky({ ids, id: scrollTo.id, focusText: false, reveal: true });
-      } else scrollerRef.current?.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } else scrollerRef.current?.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       setScrollTo(null);
     }, 80);
     return () => window.clearTimeout(t);

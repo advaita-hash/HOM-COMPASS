@@ -29,18 +29,20 @@ interface Cite {
 const EXAMPLES = ['Compare Apis and Apocynum in dropsy', 'Drug picture of Alumina', 'Baptisia in fever'];
 
 const MESSAGES: Record<string, string> = {
-  limit: `You've used your ${FREE_DAILY} free questions for today. They come back at midnight; premium questions are unlimited.`,
+  limit: `You've used today's ${FREE_DAILY} free requests (Ask the books and Rubrics from old text share them). They come back tomorrow (midnight UTC); Premium is unlimited.`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'no-passages': 'None of the books in your plan has a chapter or line about this. Try naming the remedies, e.g. “Compare Apis and Apocynum in dropsy”.',
   'bad-question': 'Please ask a question of 3 to 600 characters.',
   busy: 'The assistant is busy right now. Please try again in a minute.',
   failed: 'Something went wrong while answering. Please try again.',
+  'cut-off': 'The answer was cut off before it finished. Please try again, or ask a narrower question.',
   network: 'Couldn’t reach the assistant. Check your connection and try again.',
 };
 
 export default function AskPage() {
   usePageTour('ask');
   const countFreeQuestion = useAsk((s) => s.countFreeQuestion);
+  const exhaust = useAsk((s) => s.exhaust);
   const left = useAsk(freeLeft);
   // HOM-COMPASS Premium is Common Room Premium (one purchase, one login)
   const session = useCommonRoomSession();
@@ -82,12 +84,15 @@ export default function AskPage() {
       if (!res.ok || !res.headers.get('content-type')?.includes('ndjson')) {
         const body = await res.json().catch(() => ({}));
         if (body.tier) setTier(body.tier);
+        if (body.error === 'limit') exhaust(); // the server's count wins
         setError(body.error ?? 'failed');
         return;
       }
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
       let buf = '';
+      // an answer cut off on the way (a time limit, a dropped connection) never sends done or error
+      let finished = false;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -105,10 +110,16 @@ export default function AskPage() {
             setBlocks((b) => ({ ...b, [e.i]: { text: (b[e.i]?.text ?? '') + e.d, cites: b[e.i]?.cites ?? [] } }));
           else if (e.t === 'cite')
             setBlocks((b) => ({ ...b, [e.i]: { text: b[e.i]?.text ?? '', cites: [...(b[e.i]?.cites ?? []), e.c] } }));
-          else if (e.t === 'done') setRefused(!!e.refused);
-          else if (e.t === 'error') setError(e.code);
+          else if (e.t === 'done') {
+            finished = true;
+            setRefused(!!e.refused);
+          } else if (e.t === 'error') {
+            finished = true;
+            setError(e.code);
+          }
         }
       }
+      if (!finished) setError('cut-off');
     } catch (err) {
       if ((err as Error).name !== 'AbortError') setError('network');
     } finally {
@@ -161,7 +172,7 @@ export default function AskPage() {
         <Sparkles className="mt-1 h-6 w-6 shrink-0 self-start text-brand-600" aria-hidden />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold text-slate-800">Ask the books</h1>
-          <p className="text-sm text-ink/70">Answers only from the reference books, with a link to every line used.</p>
+          <p className="text-sm text-ink/70">An AI assistant answers from the reference books and links each point to the line it used. Check answers against the sources.</p>
         </div>
         <TourButton tour="ask" />
       </header>
@@ -175,7 +186,7 @@ export default function AskPage() {
           <>
             <span className="text-ink/80">
               <span className="font-medium text-ink/90">Free</span> · Allen and Tyler ·{' '}
-              {left} of {FREE_DAILY} questions left today
+              {left} of {FREE_DAILY} free requests left today, shared with Rubrics from old text
             </span>
             <button
               type="button"
@@ -190,7 +201,7 @@ export default function AskPage() {
         {!premium && unlockOpen && (
           <div className="w-full border-t border-ink/10 pt-3">
             {!session ? (
-              <CommonRoomSignIn />
+              <CommonRoomSignIn intro="Premium comes with Common Room Premium. Sign in with your Common Room account to ask from all four books with no daily limit." />
             ) : (
               <p className="text-sm text-ink/80">
                 Premium comes with Common Room Premium: unlimited questions answered from all four books.{' '}
@@ -220,6 +231,9 @@ export default function AskPage() {
           placeholder="e.g. Compare Nux vomica, Aloe and Aesculus"
           className="input w-full resize-y text-base"
         />
+        <p className="mt-1 text-xs text-ink/70">
+          Your question is sent to Anthropic’s Claude to answer it. Don’t include a patient’s name or other identifying details.
+        </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="submit" className="btn-primary" disabled={busy || !question.trim() || (!premium && left <= 0)}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}

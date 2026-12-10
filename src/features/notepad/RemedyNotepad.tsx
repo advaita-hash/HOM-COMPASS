@@ -8,6 +8,7 @@ import { type NotePlace, type PadNote, useChapterPad, useNotepad, useRemedyPad }
 import { type TextBlock, placeFromSection, placesOf, resolvePlace } from './places';
 import { Announcer } from './notepadUi';
 import type { NoteColor } from './noteColors';
+import { prefersReducedMotion } from '../tour/dom';
 
 /** The book chapter the notepad is open beside (the reader). */
 export interface NotepadChapter {
@@ -39,7 +40,7 @@ export function useScrollToNote(focusId: string | null | undefined) {
     const t = window.setTimeout(() => {
       const el = root.current?.querySelector<HTMLElement>(`[data-note-id="${CSS.escape(focusId)}"]`);
       el?.focus({ preventScroll: true });
-      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }, 120);
     return () => window.clearTimeout(t);
   }, [focusId]);

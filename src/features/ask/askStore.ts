@@ -2,17 +2,23 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistedObject, safeStorage } from '../../lib/safeStorage';
 
-/** Free questions a day on this device (the server also counts per account or network). */
+/**
+ * Free requests a day on this device, shared by Ask the books and Rubrics from old
+ * text (the server counts the same allowance per account or network).
+ */
 export const FREE_DAILY = 2;
 
-const today = () => new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
+// the server's day (UTC), so this counter refills when the server's does
+const today = () => new Date().toISOString().slice(0, 10);
 
 interface AskState {
-  /** Local date of `used`. */
+  /** UTC date of `used`. */
   day: string;
-  /** Free questions asked on `day`. */
+  /** Free requests used on `day`. */
   used: number;
   countFreeQuestion: () => void;
+  /** The server said today's allowance is used up. */
+  exhaust: () => void;
 }
 
 export const useAsk = create<AskState>()(
@@ -24,6 +30,7 @@ export const useAsk = create<AskState>()(
         const d = today();
         set({ day: d, used: get().day === d ? get().used + 1 : 1 });
       },
+      exhaust: () => set({ day: today(), used: FREE_DAILY }),
     }),
     {
       name: 'hom-compass.ask',
@@ -40,5 +47,5 @@ export const useAsk = create<AskState>()(
   ),
 );
 
-/** Free questions left today. */
+/** Free requests left today. */
 export const freeLeft = (s: Pick<AskState, 'day' | 'used'>) => Math.max(0, FREE_DAILY - (s.day === today() ? s.used : 0));

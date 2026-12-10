@@ -172,7 +172,7 @@ export const BOOKS: BookMeta[] = [
     blurb:
       'Lectures that teach remedies by natural family — kingdom and family introductions, then each remedy compared with its relatives at the bedside.',
     cover: 'from-art-rose to-art-violet',
-    approxRemedies: 130,
+    approxRemedies: 163,
   },
 ];
 

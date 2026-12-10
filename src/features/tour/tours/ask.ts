@@ -5,7 +5,7 @@ import type { Tour } from '../types';
 export default {
   id: 'ask',
   title: 'Ask the books',
-  summary: 'Ask a question and get a short answer or comparison taken only from the reference books, with links to every line used.',
+  summary: 'Ask a question and an AI assistant answers from the reference books, with links to the lines it used.',
   route: '/ask',
   order: 25,
   version: 1,
@@ -13,8 +13,8 @@ export default {
     {
       id: 'plan',
       target: 'ask-plan',
-      title: 'Free or premium',
-      body: 'Free answers use Allen and Tyler, 2 questions a day. Common Room Premium unlocks all four books, with no daily limit.',
+      title: 'Free or Premium',
+      body: 'Free answers use Allen and Tyler, 2 requests a day, shared with Rubrics from old text. Common Room Premium unlocks all four books, with no daily limit.',
       tip: 'Have Common Room Premium? {Tap} Unlock all four books and sign in.',
     },
     {

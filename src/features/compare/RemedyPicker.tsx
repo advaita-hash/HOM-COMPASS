@@ -9,7 +9,8 @@ import { Disclosure } from '../../components/ui/Disclosure';
 import { COMPARE_MAX, useCompare, type CompareItem } from './compareStore';
 
 const keyOf = (book: string, slug: string) => `${book}:${slug}`;
-const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
+// œ/æ spelt out first, so "asafoetida" finds Tyler's "Asafœtida"
+const norm = (s: string) => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
 
 /**
  * One selectable remedy row. iOS multi-select pattern: a leading selection

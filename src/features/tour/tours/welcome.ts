@@ -43,7 +43,7 @@ export default {
       menu: 'open',
       placement: 'right',
       title: 'Ask the books',
-      body: 'Ask a question and get a short answer or comparison taken only from the books, with links to the lines used.',
+      body: 'Ask a question and an AI assistant answers or compares from the books, with links to the lines it used.',
     },
     {
       id: 'remedy-of-the-day',

@@ -1,3 +1,4 @@
+import { spellings } from '../../lib/medicalTerms';
 import type { Repertory, Rubric } from './types';
 
 // ---------------------------------------------------------------------------
@@ -192,6 +193,8 @@ interface IndexedRubric {
   words: Set<string>;
 }
 const cache = new WeakMap<Repertory, IndexedRubric[]>();
+/** Every word the repertory uses, to put a token in the repertory's own spelling. */
+const vocabs = new WeakMap<Repertory, Set<string>>();
 function indexOf(rep: Repertory): IndexedRubric[] {
   let idx = cache.get(rep);
   if (!idx) {
@@ -204,8 +207,16 @@ function indexOf(rep: Repertory): IndexedRubric[] {
       };
     });
     cache.set(rep, idx);
+    vocabs.set(rep, new Set(idx.flatMap((r) => [...r.words])));
   }
   return idx;
+}
+
+/** Tokens in the spelling this repertory prints ("diarrhoea" → "diarrhea" in Kent). */
+function inRepertorySpelling(rep: Repertory, tokens: string[]): string[] {
+  indexOf(rep);
+  const vocab = vocabs.get(rep)!;
+  return tokens.map((t) => (vocab.has(t) ? t : spellings(t).find((s) => vocab.has(s)) ?? t));
 }
 
 function expandTokens(phrase: string): string[] {
@@ -246,10 +257,11 @@ export function findRubricsForPhrase(
   const bodyRefs = targetChapters.size > 0;
 
   const idx = indexOf(rep);
+  const spelt = inRepertorySpelling(rep, tokens);
   const scored: RubricMatch[] = [];
   for (const { rubric, low, words } of idx) {
     let score = 0;
-    for (const t of tokens) if (words.has(t)) score += 1; // whole-word match only
+    for (const t of spelt) if (words.has(t)) score += 1; // whole-word match only
     if (score === 0) continue;
     const coverage = score / tokens.length;
     const specificity = 1 / (1 + low.length / 40);
@@ -275,10 +287,11 @@ export function findCausation(rep: Repertory, phrase: string, limit = 8): Rubric
   const tokens = expandTokens(phrase);
   if (tokens.length === 0) return [];
   const idx = indexOf(rep);
+  const spelt = inRepertorySpelling(rep, tokens);
   const scored: RubricMatch[] = [];
   for (const { rubric, low, words } of idx) {
     let score = 0;
-    for (const t of tokens) if (words.has(t)) score += 1; // whole-word match only
+    for (const t of spelt) if (words.has(t)) score += 1; // whole-word match only
     if (score === 0) continue;
     const coverage = score / tokens.length;
     const isEtiology = low.includes('ailments') || low.includes(', from') || low.includes(', after');

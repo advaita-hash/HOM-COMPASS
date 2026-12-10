@@ -21,6 +21,8 @@ import { clientIp, commonRoomUser, json, takeFreeQuestion } from './_tier';
 const MODELS = { free: 'claude-haiku-5-5', premium: 'claude-opus-5-5' } as const;
 /** Search rounds at most, so a request stays inside the function's time limit. */
 const MAX_ROUNDS = 6;
+/** Time for all rounds, under the function's 60 s limit (vercel.json), so a slow request ends with an answer, not a cut-off. */
+const TIME_LIMIT_MS = 50_000;
 
 let kent: CompactKent | null = null;
 const loadKent = () =>
@@ -108,10 +110,13 @@ export async function POST(request: Request): Promise<Response> {
   if (tier === 'free' && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`)) return json(429, { error: 'limit', tier });
 
   const book = loadKent();
-  const client = new Anthropic();
+  const client = new Anthropic({ maxRetries: 1 });
+  const deadline = Date.now() + TIME_LIMIT_MS;
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: `Turn this text into repertory rubrics:\n\n${text}` }];
   try {
     for (let round = 0; round < MAX_ROUNDS; round++) {
+      const timeLeft = deadline - Date.now();
+      if (timeLeft < 5_000) return json(200, { error: 'too-long', tier });
       const response = await client.beta.messages.create({
         model: MODELS[tier],
         max_tokens: 16000,
@@ -121,7 +126,7 @@ export async function POST(request: Request): Promise<Response> {
         // Opus: if a safety classifier declines, the API retries on a fallback model in the same call
         ...(tier === 'premium' ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
         messages,
-      });
+      }, { timeout: timeLeft, maxRetries: 0 }); // a retry would get a second full timeout and outlast the function
       if (response.stop_reason === 'refusal') return json(200, { error: 'refused', tier });
       if (response.stop_reason === 'tool_use') {
         // the whole reply goes back unchanged (thinking blocks included), then every result in one message
@@ -151,6 +156,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     return json(200, { error: 'too-long', tier });
   } catch (err) {
+    if (err instanceof Anthropic.APIConnectionTimeoutError) return json(200, { error: 'too-long', tier });
     console.error('rubrics failed', err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : err);
     return json(err instanceof Anthropic.RateLimitError ? 503 : 500, { error: err instanceof Anthropic.RateLimitError ? 'busy' : 'failed', tier });
   }

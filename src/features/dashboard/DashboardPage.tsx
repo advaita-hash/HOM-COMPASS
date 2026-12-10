@@ -11,12 +11,10 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { REMEDIES } from '../../data/remedies';
 import { canonicalName } from '../../lib/remedyName';
 import { distill } from '../books/drugPicture';
 import { commonNameFor } from '../books/commonName';
 import { DAILY_BOOK, dateOfDay, openingLede, useDailyChapter, useLocalDay } from '../remedy/dailyRemedy';
-import { BOOKS } from '../books/booksIndex';
 import { useLibraryStore } from '../library/libraryStore';
 import { DISCLAIMER } from '../../components/ClinicalDisclaimer';
 import { useDisclaimerAck } from './disclaimerStore';
@@ -31,8 +29,8 @@ function chipText(k: string, max = 42) {
   return `${k.slice(0, cut).replace(/[\s,;:.\-–]+$/, '')}…`;
 }
 
-const REMEDY_TOTAL =
-  REMEDIES.length + BOOKS.reduce((n, b) => n + b.approxRemedies, 0);
+/** Distinct remedies across the reference books (804; a remedy in several books counts once). Checked by remedyCount.test.ts. */
+const REMEDY_TOTAL = 800;
 
 function StatCard({
   icon: Icon,
@@ -69,7 +67,11 @@ export default function DashboardPage() {
   const keynotes = useMemo(() => {
     if (!remedy) return [];
     const dp = distill(remedy.text, remedy.commonName);
-    return [...dp.mind, ...dp.generals, ...dp.constitution, ...dp.worse].slice(0, 3);
+    // not the words of the quote printed just above the chips
+    const lede = openingLede(remedy).toLowerCase();
+    return [...dp.mind, ...dp.generals, ...dp.constitution, ...dp.worse]
+      .filter((k) => !lede.includes(k.slice(0, 30).toLowerCase()))
+      .slice(0, 3);
   }, [remedy]);
   const bookCount = useLibraryStore((s) => s.books.length);
   const disclaimerAck = useDisclaimerAck((s) => s.acknowledged);

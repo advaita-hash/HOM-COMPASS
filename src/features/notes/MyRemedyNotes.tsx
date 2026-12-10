@@ -77,7 +77,7 @@ function NoteItem({
         </span>
         <span className="min-w-0 flex-1 break-words text-sm text-slate-800">{note.body}</span>
         <button
-          className="tap rounded-full p-1 text-ink/30 transition-colors hover:bg-red-50 hover:text-red-600"
+          className="tap rounded-full p-1 text-ink/70 transition-colors hover:bg-red-50 hover:text-red-600"
           title="Delete this note"
           aria-label="Delete this note"
           onClick={onDelete}

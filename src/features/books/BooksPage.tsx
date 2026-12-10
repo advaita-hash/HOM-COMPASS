@@ -22,9 +22,9 @@ export default function BooksPage() {
   usePageTour('books');
   return (
     <div className="mx-auto max-w-4xl p-6 md:p-8">
-      <header className="mb-6 flex items-center gap-3">
+      <header className="mb-6 flex flex-wrap items-center gap-3">
         <BookText className="mt-1 h-6 w-6 shrink-0 self-start text-brand-600" aria-hidden />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[12rem] flex-1">
           <h1 className="text-2xl font-semibold text-slate-800">Reference Books</h1>
           <p className="text-sm text-ink/70">
             Full-text materia medica, searchable by remedy.

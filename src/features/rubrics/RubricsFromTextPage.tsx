@@ -4,6 +4,7 @@ import { Check, Crown, ListTree, Loader2, Plus } from 'lucide-react';
 import { COMMON_ROOM_URL } from '../../lib/commonRoom';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
+import { FREE_DAILY, freeLeft, useAsk } from '../ask/askStore';
 import { useRepertorySelection } from '../repertory/repertoryData';
 import { useWorksheet } from '../repertory/worksheetStore';
 
@@ -20,11 +21,11 @@ const EXAMPLE =
   'Violent cephalalgia in the occiput, aggravated by the slightest motion, accompanied by profuse lachrymation and great melancholia.';
 
 const MESSAGES: Record<string, string> = {
-  limit: 'You’ve used your free requests for today. They come back at midnight; Premium is unlimited.',
+  limit: `You’ve used today’s ${FREE_DAILY} free requests (Rubrics from old text and Ask the books share them). They come back tomorrow (midnight UTC); Premium is unlimited.`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'bad-text': 'Please paste 3 to 1,500 characters of text.',
   refused: 'The assistant couldn’t help with this text. Try rewording it.',
-  'too-long': 'This text needed too many searches. Try a shorter passage.',
+  'too-long': 'This text took too long to match. Try a shorter passage.',
   busy: 'The assistant is busy right now. Please try again in a minute.',
   failed: 'Something went wrong. Please try again.',
   network: 'Couldn’t reach the assistant. Check your connection and try again.',
@@ -52,6 +53,7 @@ export default function RubricsFromTextPage() {
   const session = useCommonRoomSession();
   const profile = useCommonRoomProfile(session?.user.id);
   const premium = profile.data?.premium === true;
+  const left = useAsk(freeLeft);
   // rubric ids belong to the full Kent repertory; the case can only take them while it is chosen
   const kentChosen = useRepertorySelection((s) => s.id) === 'kent';
   const [text, setText] = useState('');
@@ -63,6 +65,7 @@ export default function RubricsFromTextPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!text.trim() || busy) return;
+    if (!premium && left <= 0) return setError('limit');
     setBusy(true);
     setError(null);
     setResult(null);
@@ -72,7 +75,9 @@ export default function RubricsFromTextPage() {
         headers: { 'content-type': 'application/json', ...(session ? { authorization: `Bearer ${session.access_token}` } : {}) },
         body: JSON.stringify({ text: text.trim() }),
       });
-      const data = (await res.json().catch(() => ({ error: 'failed' }))) as { error?: string; rubrics?: Found[]; unmatched?: string[] };
+      const data = (await res.json().catch(() => ({ error: 'failed' }))) as { error?: string; tier?: string; rubrics?: Found[]; unmatched?: string[] };
+      // every free reply but 'limit' used one of the day's requests on the server
+      if (data.tier === 'free') useAsk.getState()[data.error === 'limit' ? 'exhaust' : 'countFreeQuestion']();
       if (data.error || !data.rubrics) setError(data.error ?? 'failed');
       else setResult({ rubrics: data.rubrics, unmatched: data.unmatched ?? [] });
     } catch {
@@ -101,7 +106,7 @@ export default function RubricsFromTextPage() {
         ) : (
           <>
             <span className="text-ink/80">
-              <span className="font-medium text-ink/90">Free</span> · a few requests a day
+              <span className="font-medium text-ink/90">Free</span> · {left} of {FREE_DAILY} free requests left today, shared with Ask the books
             </span>
             <button type="button" className="tap ml-auto font-medium text-brand-700 hover:underline" aria-expanded={unlockOpen} onClick={() => setUnlockOpen((o) => !o)}>
               Get Premium
@@ -137,6 +142,9 @@ export default function RubricsFromTextPage() {
           placeholder={`e.g. ${EXAMPLE}`}
           className="input w-full resize-y text-base"
         />
+        <p className="mt-1 text-xs text-ink/70">
+          Your text is sent to Anthropic’s Claude to match it. Don’t include a patient’s name or other identifying details.
+        </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ListTree className="h-4 w-4" aria-hidden />}

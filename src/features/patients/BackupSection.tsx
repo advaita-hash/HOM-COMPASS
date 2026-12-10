@@ -19,6 +19,7 @@ import {
   type Backup,
   type BackupCounts,
 } from '../../lib/backup';
+import { prefersReducedMotion } from '../tour/dom';
 
 const REMIND_AFTER_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -67,7 +68,7 @@ export function BackupSection() {
 
   // keyed on the location too, so following the banner link again re-scrolls
   useEffect(() => {
-    if (hash === '#backup') sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (hash === '#backup') sectionRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }, [hash, locationKey]);
 
   const now = new Date();

@@ -8,6 +8,7 @@ import { RepertorySelect } from './RepertorySelect';
 import { RemedySupportModal } from './RemedySupportModal';
 import { useBindWorksheet, useWorksheet } from './worksheetStore';
 import { canonicalName } from '../../lib/remedyName';
+import { spellings } from '../../lib/medicalTerms';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 import type { Grade, Rubric } from './types';
@@ -55,7 +56,7 @@ function RubricRow({ rubric, onRemedy }: { rubric: Rubric; onRemedy: (name: stri
         className={`tap mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-[background-color,border-color,color,transform] duration-300 ease-spring active:scale-[0.96] ${
           has
             ? 'border-accent bg-accent text-on-accent'
-            : 'border-ink/30 text-ink/45 hover:border-accent hover:text-brand-600'
+            : 'border-ink/45 text-ink/70 hover:border-accent hover:text-brand-600'
         }`}
         aria-label={has ? 'Remove from case' : 'Add to case'}
         title={has ? 'Remove from case' : 'Add to case'}
@@ -101,8 +102,12 @@ export default function RepertoryPage() {
   const { shown, total } = useMemo(() => {
     let rs = rep?.rubrics ?? [];
     if (chapter !== 'All') rs = rs.filter((r) => r.chapter === chapter);
-    // rubric-text search only (fast over tens of thousands of rubrics)
-    if (q) rs = rs.filter((r) => r.rubric.toLowerCase().includes(q));
+    // rubric-text search only (fast over tens of thousands of rubrics), in every spelling ("diarrhoea" finds "diarrhea")
+    const alts = q ? spellings(q) : [];
+    if (q) rs = rs.filter((r) => {
+      const low = r.rubric.toLowerCase();
+      return alts.some((s) => low.includes(s));
+    });
     return { shown: rs.slice(0, LIMIT), total: rs.length };
   }, [rep, chapter, q]);
   const filtered = shown;

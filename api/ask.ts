@@ -71,7 +71,8 @@ export async function POST(request: Request): Promise<Response> {
 
   if (tier === 'free' && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`)) return json(429, { error: 'limit', tier });
 
-  const client = new Anthropic();
+  // one retry at most: the function has 60 s (vercel.json), and the SDK's default retries could outlast it
+  const client = new Anthropic({ maxRetries: 1 });
   const documents: Anthropic.Beta.BetaContentBlockParam[] = passages.map((p) => ({
     type: 'document',
     title: `${p.bookLabel} — ${p.name}`,

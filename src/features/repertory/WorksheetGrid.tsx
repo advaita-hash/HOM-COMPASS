@@ -204,7 +204,7 @@ export function WorksheetGrid({
                   <td className="px-2 py-2 text-center">
                     <button
                       onClick={() => remove(rubricId)}
-                      className="tap rounded-full p-1 text-ink/30 transition-colors hover:bg-red-50 hover:text-red-600"
+                      className="tap rounded-full p-1 text-ink/70 transition-colors hover:bg-red-50 hover:text-red-600"
                       aria-label="Remove rubric"
                     >
                       <X className="h-4 w-4" />

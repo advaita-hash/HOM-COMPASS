@@ -1,70 +1,85 @@
 # HOM-COMPASS
 
-**Homeopathic repertory, repertorisation worksheet and materia medica reference
-for practitioners** — a React / Tailwind web application modelled after
-professional desktop platforms (RadarOpus, Synthesis, Hompath Firefly).
+**A study aid for homeopathy students and practitioners:** a Kentian repertory,
+a repertorisation worksheet, materia medica and four classic reference books, in
+a React / Tailwind web app modelled after professional desktop platforms
+(RadarOpus, Synthesis, Hompath Firefly).
 
-> **Status: working build.** All core modules are implemented and run in demo
-> mode (no backend required).
+> **Status: live at https://hom-compass.vercel.app.** Most pages run in the
+> browser. Ask the books and Rubrics from old text need the server functions
+> (Premium needs Common Room Premium); Textbooks need a Common Room sign-in.
 
 ### Modules
 
-- **Search** — one box across the curated materia medica, both reference books
-  (full text) and the repertory, with highlighted snippets.
-- **Patients & Cases** — patient records and per-visit case-taking (symptom
-  lists + notes), persisted in the browser; mirrors the `patients`/`cases`
-  tables.
-- **Knowledge Graph** — an interactive remedy · rubric · chapter explorer:
-  search a node, see its grade-weighted connections radially, click to traverse.
-
-- **Dashboard** — daily remedy hero card + quick stats and actions.
-- **Remedy of the Day** — a short daily study card that rotates deterministically
-  through the bundled materia medica (same remedy for everyone on a given date).
-- **Materia Medica** — searchable list of classic polychrests with short-form
-  profiles (keynotes, mind, generals, modalities, representative rubrics), with
-  cross-links to the full drug pictures in the reference books.
-- **Repertory** — searchable, chapter-filterable rubrics with grade-coloured
-  remedy lists; add rubrics to the repertorisation worksheet in one click. A
-  repertory selector switches between **Kent's Repertory** (~27k rubrics,
-  Mind–Urine, extracted from a scanned PDF) and a hand-verified **study seed**.
-- **Repertorisation** — the analysis board: a rubric × remedy grid with live,
-  grade-weighted scoring (Σ grade × rubric intensity), remedy ranking, adjustable
-  rubric intensities, and cross-links to the reference books.
-
-  The default **Repertorium Publicum** is a complete public Kentian repertory
-  (~74k rubrics, all chapters, proper grades 1–4, clean remedy names), sourced
-  from the open [OOREP](https://github.com/nondeterministic/oorep) database and
-  **GPL-3.0-licensed** — see `public/repertory/ATTRIBUTION.md`. A hand-verified
+- **Search**: one box across your notes, the curated materia medica, the
+  reference books (full text) and the repertory, with highlighted snippets.
+  British and American spellings find each other (diarrhoea, diarrhea).
+- **Patients & Cases**: patient records and per-visit case-taking (symptom
+  lists and notes), saved in the browser.
+- **Knowledge Graph**: an explorer of remedies, rubrics and chapters, on a
+  sample of 55 rubrics.
+- **Dashboard**: the remedy of the day, quick stats and actions.
+- **Remedy of the Day**: a short daily study card that rotates through
+  Boericke (the same remedy for everyone on a given date).
+- **Materia Medica**: every remedy across the curated profiles and the four
+  books, searchable by name or by symptom in the text.
+- **Compare**: remedies side by side, from any of the books.
+- **Repertory**: searchable, chapter-filterable rubrics with grade-coloured
+  remedy lists; add rubrics to the repertorisation worksheet in one click. The
+  default **Repertorium Publicum** is a complete public Kentian repertory
+  (~74k rubrics, all chapters, grades 1–3), from the open
+  [OOREP](https://github.com/nondeterministic/oorep) database and
+  **GPL-3.0-licensed** (see `public/repertory/ATTRIBUTION.md`). A hand-verified
   **Study Seed** is also available (original to this project, not GPL).
-- **Reference Books** — full-text materia medica, browsable and searchable by
-  remedy. Ships with two classic works (Boericke's *Pocket Manual* and Tyler's
-  *Homœopathic Drug Pictures*), served as static JSON and read in an in-app
-  reader. Extracted from source PDFs (Boericke via OCR).
-- **Library** — a list of your own repertory / materia medica files (only the
+- **Repertorisation**: a rubric × remedy grid with live, grade-weighted scoring
+  (Σ grade × rubric intensity), remedy ranking and adjustable rubric
+  intensities.
+- **Reference Books**: four classic works read in an in-app reader, with notes
+  pinned to passages: Boericke's *Pocket Manual of Homœopathic Materia Medica*,
+  Tyler's *Homœopathic Drug Pictures*, *Allen's Keynotes* and Farrington's
+  *A Clinical Materia Medica*, served as static JSON.
+- **Ask the books**: ask a question and an AI assistant (Claude) answers from
+  the reference books, citing the lines it used. Free: Allen and Tyler, a few
+  requests a day; Premium (Common Room Premium): all four books, unlimited.
+- **Rubrics from old text**: paste a symptom in 19th-century medical English
+  and an AI assistant finds matching rubrics in Repertorium Publicum; every
+  rubric is checked to exist. Shares the free daily allowance with Ask the
+  books.
+- **Textbooks**: search the course textbooks (pathology, microbiology) for
+  where a topic is defined. For signed-in students only; the text is kept in
+  private storage, never in this repository. Selecting a word in a reference
+  book offers "In textbooks" when a textbook covers it
+  (`public/textbook-terms.json`, built by `scripts/textbook/crosslink.ts`).
+- **My notes**: notes on remedies and passages, saved in the browser. Remedy
+  notes written in Common Room's OPD notes show here after signing in.
+- **Library**: a list of your own repertory / materia medica files (only the
   name, type and size are kept, in the browser).
 
 ---
 
 ## Architecture
 
-A static React app on Vercel with one server function:
+A static React app on Vercel with two server functions:
 
 - **Browser:** every page, the repertory and the books (static JSON under
   `public/`), plus patients, cases and notes saved in the browser's storage.
-- **`api/ask.ts`:** the "Ask the books" Vercel function. It picks book passages
-  and asks Claude to answer only from them, with citations.
-- **Common Room:** sign-in, remedy notes and Premium come from Common Room's
-  Supabase project (`src/lib/commonRoom.ts`, `src/lib/commonRoomConfig.ts`).
+- **`api/ask.ts`:** Ask the books. It picks book passages and asks Claude to
+  answer only from them, with citations.
+- **`api/rubrics.ts`:** Rubrics from old text. Claude searches the repertory
+  with a tool and only rubrics found there are returned.
+- **Common Room:** sign-in, remedy notes, Premium and the private textbooks
+  come from Common Room's Supabase project (`src/lib/commonRoom.ts`,
+  `src/lib/commonRoomConfig.ts`).
 
 ## Tech stack
 
-| Layer   | Choice                                                    |
-| ------- | --------------------------------------------------------- |
-| Build   | Vite 5 + TypeScript 5                                     |
-| UI      | React 18, Tailwind CSS 3, lucide-react                    |
-| Routing | React Router 6                                            |
-| Data    | TanStack Query, Zustand (saved in the browser)            |
-| Server  | One Vercel function (`api/ask.ts`) using the Claude API   |
+| Layer   | Choice                                                                 |
+| ------- | ---------------------------------------------------------------------- |
+| Build   | Vite 5 + TypeScript 5                                                  |
+| UI      | React 18, Tailwind CSS 3, lucide-react                                 |
+| Routing | React Router 6                                                         |
+| Data    | TanStack Query, Zustand (saved in the browser)                         |
+| Server  | Two Vercel functions (`api/ask.ts`, `api/rubrics.ts`) using the Claude API |
 
 ## Getting started
 
@@ -73,13 +88,16 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. "Ask the books" needs `ANTHROPIC_API_KEY` set in
-the Vercel project (it doesn't run under `npm run dev`).
+Open http://localhost:5173. Ask the books and Rubrics from old text need
+`ANTHROPIC_API_KEY` set in the Vercel project (they don't run under
+`npm run dev`).
 
 ---
 
 ## Disclaimer
 
-HOM-COMPASS is clinical decision-support software for trained homeopathic
-practitioners. It does not provide medical diagnoses and is not a substitute for
-professional judgement.
+HOM-COMPASS is a study aid. It does not diagnose, prescribe or give medical
+advice, and it does not replace a qualified practitioner's judgement. Answers in
+Ask the books and Rubrics from old text are written by an AI model from the
+bundled books and the repertory, and can be wrong; check them against the
+sources.
