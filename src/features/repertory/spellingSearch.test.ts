@@ -29,8 +29,16 @@ describe('searching for several words', () => {
     expect(finderOf('loose  stool ')('a loose\nstool.')).toEqual([2, 11]); // spaces and line breaks are one gap
   });
 
-  it('still finds the other spelling of the phrase', () => {
+  it('still finds the other spelling of the phrase, also with a capital first letter', () => {
     expect(finderOf('diarrhoea morning')('Rectum, diarrhea morning')).not.toBeNull();
+    expect(finderOf('Haemorrhage from bowels')('Hemorrhage from bowels')).toEqual([0, 22]);
+    expect(finderOf('Haemorrhage from bowels')('hemorrhage from bowels')).toBeNull(); // capitals still count
     expect(count('diarrhea, morning')).toBeGreaterThan(0);
+  });
+
+  it('treats straight and curly apostrophes alike', () => {
+    expect(finderOf("king's evil")('the king’s evil')).toEqual([4, 11]);
+    expect(finderOf('Bright’s disease')("Bright's disease")).toEqual([0, 16]);
+    expect(finderOf("bright's")('Bright’s disease')).toEqual([0, 8]);
   });
 });

@@ -224,6 +224,11 @@ export default function TextbooksPage() {
         <p role="status" className="text-sm text-ink/80">
           The textbooks are for students in the 2nd and 3rd year groups. Join your year’s group in Common Room (ask your class for its code), then open this page again.
         </p>
+      ) : access.data !== true ? (
+        // the check failed or is waiting for a connection: never show a book cached for another account
+        <p role="alert" className="text-sm text-red-600">
+          Couldn’t check your access to the textbooks. Check your connection and try again.
+        </p>
       ) : book.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-ink/70">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading {meta.title}…

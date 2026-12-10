@@ -32,7 +32,7 @@ export const useTextbookAccess = (userId: string | undefined) =>
   useQuery({
     queryKey: ['textbook-access', userId],
     enabled: !!userId,
-    staleTime: 5 * 60_000,
+    staleTime: 0, // checked on each visit, so joining a group works without a reload
     queryFn: async () => {
       const { data, error } = await commonRoom.rpc('is_textbook_reader');
       if (error) throw error;

@@ -40,12 +40,13 @@ const reference: BookData[] = ['allen', 'boericke', 'farrington', 'tyler'].map((
 
 // what the textbooks contain, to skip candidates that cannot match; and their topics:
 // whole headings, chapter titles, index entries (each comma item of one too) and opening
-// terms. Never a part of a longer one: a phrase of several words is a topic only whole,
-// with its capitals as printed.
+// terms. Never a part of a longer one: a phrase of several words is a topic only whole.
+// Headings' capitals are typesetting ("Typhoid fever", "PITUITARY GLAND"), so phrases are
+// compared without them here; the index keeps each phrase as the reference book prints it.
 const vocab = new Set<string>();
 const pairs = new Set<string>();
 const topics = new Set<string>(); // single words, lower case
-const phraseTopics = new Set<string>(); // several words, as printed
+const phraseTopics = new Set<string>(); // several words, lower case
 const collect = (t: string, into: Set<string>, alsoPairs?: Set<string>) => {
   const w = termKey(t).match(WORD) ?? [];
   w.forEach((x, i) => {
@@ -59,21 +60,21 @@ for (const b of books) {
     collect(t, vocab, pairs);
     const whole = indexKey(t.replace(/^(?:\d+|[ivx]+|[a-z])[.)]\s+/i, '').replace(/\(.*?\)/g, ''));
     for (const part of [whole, ...whole.split(/[,:]/).map(indexKey)]) {
-      if (part) (part.includes(' ') ? phraseTopics : topics).add(part);
+      if (part) (part.includes(' ') ? phraseTopics : topics).add(termKey(part));
     }
   }
 }
 const inVocab = (w: string) => vocab.has(w) || vocab.has(w.replace(/(?:es|s)$/, '')) || vocab.has(`${w}s`);
 const namesOf = (term: string) => [...spellings(term), ...relatedTerms(term).flatMap(spellings)];
 const mayMatch = (term: string) =>
-  term.includes(' ') ? pairs.has(termKey(term)) : namesOf(term).some((s) => (s.includes(' ') ? pairs.has(s) : inVocab(s)));
+  term.includes(' ') ? spellings(termKey(term)).some((s) => pairs.has(s)) : namesOf(term).some((s) => (s.includes(' ') ? pairs.has(s) : inVocab(s)));
 // everyday words that happen to be headings ("normally", "total"), listed by hand
 const NOT_TOPICS = new Set(
   fs.readFileSync('scripts/textbook/not-topics.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')),
 );
 const isTopic = (term: string) =>
   term.includes(' ')
-    ? !NOT_TOPICS.has(termKey(term)) && spellings(term).some((s) => phraseTopics.has(s)) // the whole phrase, same capitals
+    ? !NOT_TOPICS.has(termKey(term)) && spellings(termKey(term)).some((s) => phraseTopics.has(s)) // the whole phrase
     : !NOT_TOPICS.has(term) && namesOf(term).some((s) => topics.has(s) || topics.has(s.replace(/(?:es|s)$/, '')));
 
 // every word (lower case) and two-word term (as printed) in the reference books

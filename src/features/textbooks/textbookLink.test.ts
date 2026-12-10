@@ -19,10 +19,12 @@ describe('textbook link from selected words', () => {
     expect(indexKey('  Herpes   zoster, ')).toBe('Herpes zoster');
   });
 
-  it('links a phrase only whole and with the same capitals', () => {
-    expect(linkFromIndex(index, 'Herpes zoster')).toContain('book=');
-    expect(linkFromIndex(index, 'herpes zoster')).toBeNull();
-    expect(linkFromIndex(index, 'HERPES ZOSTER')).toBeNull();
+  it('links a phrase whole, with the capitals the reference book prints', () => {
+    // Boericke prints "typhoid fever"; the textbook heading is "Typhoid fever"
+    expect(linkFromIndex(index, 'typhoid fever')).toBe('/textbooks?book=microbiology&q=typhoid+fever');
+    expect(linkFromIndex(index, 'diabetes mellitus')).toContain('book=pathology');
+    expect(linkFromIndex(index, 'TYPHOID FEVER')).toBeNull();
+    expect(linkFromIndex(index, 'Typhoid Fever')).toBeNull();
     // never from a word of a longer heading ("Lower respiratory tract" does not make "lower" a topic)
     expect(linkFromIndex(index, 'lower')).toBeNull();
   });

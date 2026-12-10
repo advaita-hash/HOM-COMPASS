@@ -27,7 +27,8 @@ import { noteHref } from '../notepad/links';
 import { BookNotepad } from '../notepad/BookNotepad';
 import { useTextSelection } from '../notepad/useTextSelection';
 import { linkFromIndex, topicOf } from '../textbooks/textbookLink';
-import { useTextbookTerms } from '../textbooks/useTextbook';
+import { useTextbookAccess, useTextbookTerms } from '../textbooks/useTextbook';
+import { useCommonRoomSession } from '../notes/useCommonRoom';
 import { type StickyCloseOptions, StickyNotePopover } from '../notepad/StickyNotePopover';
 import { toneOf } from '../notepad/noteColors';
 import { TourButton } from '../tour/TourButton';
@@ -678,7 +679,9 @@ export default function BookReaderPage() {
   // the selected word, looked up in the cross-index of terms the textbooks cover
   const topic = topicOf(selection?.place.quote);
   const textbookTerms = useTextbookTerms();
-  const textbookHref = topic ? linkFromIndex(textbookTerms.data, topic) : null;
+  // signed in outside the year groups, the textbooks never open: no button
+  const textbookAccess = useTextbookAccess(useCommonRoomSession()?.user.id);
+  const textbookHref = topic && textbookAccess.data !== false ? linkFromIndex(textbookTerms.data, topic) : null;
 
   const chapter = useMemo(
     () =>
