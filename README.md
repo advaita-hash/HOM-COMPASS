@@ -39,7 +39,7 @@ a React / Tailwind web app modelled after professional desktop platforms
   Homœopathic Materia Medica*, Tyler's *Homœopathic Drug Pictures*, *Allen's
   Keynotes*, Farrington's *A Clinical Materia Medica*, and from
   [materiamedica.info](https://www.materiamedica.info/en/free-materia-medica-books.php)
-  Kent's *Lectures on Homoeopathic Materia Medica* (87 lectures), Clarke's
+  Kent's *Lectures on Homoeopathic Materia Medica* (86 lectures), Clarke's
   *Dictionary of Practical Materia Medica*, Boger's and Lippe's materia medicas
   and Mure's Brazilian provings (`scripts/ingestion/materiamedica_info/`),
   served as static JSON. Ask the books uses the first four.

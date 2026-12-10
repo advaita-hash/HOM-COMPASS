@@ -24,7 +24,7 @@ describe('textbook link from selected words', () => {
     expect(linkFromIndex(index, 'typhoid fever')).toBe('/textbooks?book=microbiology&q=typhoid+fever');
     expect(linkFromIndex(index, 'diabetes mellitus')).toContain('book=pathology');
     expect(linkFromIndex(index, 'TYPHOID FEVER')).toBeNull();
-    expect(linkFromIndex(index, 'Typhoid Fever')).toBeNull();
+    expect(linkFromIndex(index, 'Typhoid FEVER')).toBeNull(); // no book prints it so
     // never from a word of a longer heading ("Lower respiratory tract" does not make "lower" a topic)
     expect(linkFromIndex(index, 'lower')).toBeNull();
   });

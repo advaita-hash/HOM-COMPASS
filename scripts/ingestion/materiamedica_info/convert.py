@@ -16,15 +16,17 @@ BOOKS = {
         note=NOTE + ' Partial: the lectures the site publishes, not the whole book.',
         # pages that are Boericke's text, and two Mercurius salts already inside the Mercurius lecture
         skip={'chionanthus-virginica', 'chloralum-hydratum', 'chloroformium', 'cholesterinum', 'chromicum-acidum', 'chrysarobinum',
-              'mercurius-iodatus-flaws', 'mercurius-sulphuric'}),
+              'mercurius-iodatus-flaws', 'mercurius-sulphuric', 'mercurius-cinnabaris'}),
     'clarke': dict(src='john-henry-clarke', title='A Dictionary of Practical Materia Medica', author='John Henry Clarke', style='runin',
-        source='John Henry Clarke, A Dictionary of Practical Materia Medica (1900–1902). ' + SITE, note=NOTE),
+        source='John Henry Clarke, A Dictionary of Practical Materia Medica (1900–1902). ' + SITE, note=NOTE,
+        skip={'rhus-radicans'}),  # the same text as the joint Rhus Toxicodendron and Rhus Radicans article
     'boger': dict(src='cyrus-maxwell-boger', title='Materia Medica', author='Cyrus Maxwell Boger', style='runin',
         source='Cyrus Maxwell Boger, Materia Medica (dated 1915 by the source). ' + SITE,
         note=NOTE + ' The site mixes full chapters with short keynote entries (M–Z); where a remedy has both, the full chapter is kept.',
         # short keynote pages of remedies that also have a full chapter
-        skip={'platina', 'pulsatilla', 'sepia', 'sulfur', 'sulfuricum-acidum', 'natrum-sulfuricum', 'staphysagria', 'rheum',
-              'rhododendron', 'sabadilla', 'scilla', 'selenium', 'strontium', 'valeriana', 'verbascum'}),
+        skip={'platina', 'pulsatilla', 'sepia-officinalis', 'sulfur', 'sulfuricum-acidum', 'natrum-sulfuricum', 'staphysagria',
+              'rheum-officinale', 'rhododendron-chrysanthum', 'sabadilla-officinarum', 'scilla-maritima', 'selenium-metallicum',
+              'strontium-carbonicum', 'valeriana-officinalis', 'verbascum-thapsus', 'teucrium-marum'}),
     'lippe': dict(src='adolf-zur-lippe', title='Materia Medica', author='Adolph Lippe', style='sectioned',
         source='Adolph Lippe, Materia Medica (dated 1854 by the source). ' + SITE, note=NOTE),
     'mure': dict(src='benoit-mure', title='Materia Medica, or Provings of the Principal Animal and Vegetable Poisons of the Brazilian Empire', author='Benoît Mure', style='prose',
@@ -35,6 +37,14 @@ BOOKS = {
 NAME_FIX = {
     'dulcamara-bitter-sweet': ('Dulcamara', 'Bittersweet'),
     'ruta-graveole-s': ('Ruta Graveolens', None),
+    'marum': ('Teucrium marum', None),
+    'ammonium-carb': ('Ammonium carbonicum', None),
+    'anacardium-oriental': ('Anacardium orientale', None),
+    'ruta-graveola-ruta-graveolens': ('Ruta graveolens', None),
+    'sabina-juniperus-sabadilla': ('Sabina', 'Juniperus sabina'),
+    'uva-ursi-urbatus': ('Uva ursi', 'Arbutus uva-ursi'),
+    'agnus-castus-vite': ('Agnus castus', 'Vitex agnus-castus'),
+    'terebinthina-oleum': ('Terebinthina', 'Oleum terebinthinae'),
 }
 
 SMALL = {'of', 'and', 'or', 'the', 'in', 'on', 'a', 'an', 'de', 'la', 'le', 'to'}
@@ -62,7 +72,7 @@ def slugify(s):
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
 
 # ---- run-in labels (Clarke, Boger): "Mind.--", "Clinical.-", "1. Mind.-" -> "Mind. — "
-RUNIN = re.compile(r'^(?:\d+\.\s*)?([A-Z][A-Za-z ,&\'-]{1,30}?)\s*(?:\.\s*-{1,2}|\.—|:)\s*(?=\S)')
+RUNIN = re.compile(r'^(?:\d+l?(?:,\s*\d+)*\.\s*)?([A-Z][A-Za-z ,&\'-]{1,30}?)\s*(?:\.\s*-{1,2}|\.—|:)\s*(?=\S)')
 def runin(p):
     m = RUNIN.match(p)
     return f'{m.group(1).strip()}. — {p[m.end():]}' if m else p
@@ -77,11 +87,17 @@ def is_section(p):
     return (0 < len(words) <= 5 and p[0].isupper() and all(w.lower() in SECTION_WORDS for w in words)
             and words[-1].lower() != 'and' and not (len(words) == 1 and words[0].lower() in ('upper', 'lower')))
 
+LIPPE_OCR = {' ill the legs': ' in the legs', ' ill the hip-joint': ' in the hip-joint', ' oil the hands': ' on the hands', ' arid ': ' and ',
+    '(wit headache)': '(with headache)', '; wit great': '; with great', 'from wit out to': 'from without to', 'open ail,': 'open air,',
+    'sales of the feet': 'soles of the feet', 'gums bum': 'gums burn', 'paratid': 'parotid', 'excertion': 'exertion', 'faintiness': 'faintness',
+    'the pore the': 'the more the', 'obey the win.': 'obey the will.', 'especially whet fasting': 'especially when fasting', 'followed by steep)': 'followed by sleep)'}
 SUBLABEL = re.compile(r'^(Men|Women|Man|Male|Female|Upper|Lower)\.(\s+|$)')
 def sectioned(paras):
     out, cur, lead, pending = [], None, [], ''
     for p in paras:
         p = re.sub(r'^\[\d+\]\s*', '', p)  # Lippe's running count "[5] Prophecy."
+        p = re.sub(r'(?<=\S) -(?=[A-Za-z(])|(?<=[A-Za-z),])- (?=[A-Za-z(])', ' — ', p)  # the book's dashes, printed "night -with"
+        for a, b in LIPPE_OCR.items(): p = p.replace(a, b)
         if is_section(p):
             if cur: out.append(cur)
             cur, pending = [p.rstrip('.')], ''
@@ -98,15 +114,19 @@ def sectioned(paras):
     if cur: out.append(cur)
     # symptoms before the first heading: one bulleted block (a single line stays prose)
     if lead: out.insert(0, ['• ' + l for l in lead] if len(lead) > 1 else lead)
-    return '\n\n'.join('\n'.join(block) for block in out)
+    text = '\n\n'.join('\n'.join(block) for block in out)
+    # Phosphorus: the "Sleep" heading was misprinted "Generalities", its word left on the line above
+    return text.replace('• Sprains, easy dislocations sleep.\n\nGeneralities\n', '• Sprains, easy dislocations.\n\nSleep\n')
 
 # ---- Clarke
 def clarke(paras):
     out = []
     for p in paras:
         if re.fullmatch(r'SYMPTOMS\.?', p): continue  # a lone heading over the numbered sections
-        p = runin(p)
-        out.append(re.sub(r'(?<=[.;:!?)"])-(?=[A-Z(<>"\[])', ' — ', p))  # symptom separators ".-"
+        if out and out[-1] in ('and', 'And', 'with'): p = f'{out.pop()} {p}'  # "and" + "Rhus Radicans." of a joint header
+        m = RUNIN.match(p)
+        if m and not m.group(0).rstrip().endswith(':'): p = runin(p)  # Clarke's labels use ".-"; a colon is prose
+        out.append(re.sub(r'(?<=[.;:!?)"])-(?=[A-ZŒÆ°(<>"\[])', ' — ', p))  # symptom separators ".-"
     return out
 
 # ---- Boger
@@ -117,6 +137,7 @@ LBL_DASH = re.compile(r'^([A-Z][A-Za-z ]{1,25}?)[.,]+\s*(?:(etc)[.,]*\s*)?-{1,2}
 LBL_NODASH = re.compile(r'^(Flatulence|Vomiting|Nausea|Appetite|Hypochondriac|Hypochondriae|Heartburn|Qualmishness|Allied Remedies|Complementary)[.,]\s+(?:(etc)[.,]?\s+)?(?=[A-Z])')
 def boger(paras):
     split = []
+    paras = [p.replace('Burning in Hypochondria. - ', 'Burning in.\n\nHypochondria. - ') for p in paras]
     for p in paras:  # a label run into the previous paragraph: "... food. Taste. - Bitter"
         def cut(m):
             w = m.group(1)
@@ -124,25 +145,53 @@ def boger(paras):
         split += re.sub(r'(?<=[.)]) ((?:[A-Z]?[a-z]+)(?: [A-Za-z]+)?)\. -{1,2} ', cut, p).split('\n\n')
     out = []
     for p in split:
-        p = runin(p)
+        p = re.sub(r'^(Sweat|Thirst) (?=After|Increased)', r'\1. — ', p)
+        if not re.match(r"^[A-Z][A-Za-z ,&'-]{1,30}?\s*:\s*[a-z]", p): p = runin(p)  # "Lips black: excessively" is prose
+        p = re.sub(r'^([^—]{1,40}\. —) - ?', r'\1 ', p)  # "Eyes.-- - Protruding": the second dash
         if not p.startswith(tuple(w.capitalize() + '. —' for w in BOGER_LABEL)):
             p = LBL_DASH.sub(lambda m: m.group(1) + (', etc' if m.group(2) else '') + '. — ', p, count=1)
             p = LBL_NODASH.sub(lambda m: m.group(1) + (', etc' if m.group(2) else '') + '. — ', p, count=1)
         p = re.sub(r'(?<=\w) - (?=\w)', '-', p)  # "Cramp - like" -> "Cramp-like"
+        p = re.sub(r'(?<=\.) - (?=[A-Z])', ' ', p)
         if out and re.fullmatch(r'[A-Z][A-Za-z ]{2,25}\.', out[-1]) and is_section(out[-1]):
             out[-1] = f'{out[-1]} — {p}'  # a label left as its own paragraph: join it to its text
         else:
             out.append(p)
+    if out and re.match(r'(Relationship|Complementary)\. —', out[-1]):
+        out[-1] = re.sub(r'[\s,.]*$', '.', out[-1], count=1)
     return out
 
 # ---- Kent
 KENT_HEADING = re.compile(r'^(THE SALTS OF MERCURY|MERCURIUS [A-Z ]+|CINNABARIS|PREFACE TO [A-Z ]+)\.$')
+KENT_FIX = [('oversensitive- ness', 'oversensitiveness'), ('-dis- charge', 'discharge'), ('mal- assimilation', 'malassimilation'),
+    ('ash- colored', 'ash-colored'), ('black-and- blue', 'black-and-blue'), ('broken- down', 'broken-down'),
+    ('one-sided- corn plaints', 'one-sided complaints'), ('reIieved', 'relieved'), ('CrotaIus', 'Crotalus'), ('Iii Silica', 'In Silica'),
+    ('decreased; Iwo.', 'decreased; low.'), ('conscious_ ness', 'consciousness'), ('i000th', '1000th'), ('3oth', '30th'),
+    ('at 6o years', 'at 60 years'), ('8o years', '80 years'), ('10.3o;', '10.30;'), ('i8o pounds', '180 pounds'), ('h1s established', 'has established')]
 def kent(paras, slug):
     if re.match(r'^-?preface', slug):
         first = next((i for i, p in enumerate(paras) if p.startswith('PREFACE TO')), 0)
         paras = paras[first:]  # the title page and copyright lines before it
+    merged = []  # stray <p> tags split some sentences: "friends or<p>visitors", "ulcera<p>tion"
+    for p in paras:
+        prev = merged[-1] if merged else ''
+        if prev and not re.search(r'[.!?"”:;)]$', prev) and (re.match(r'[a-z(]', p) or re.search(r'\b(the|a|an|what|by|but|or|in|of|and|to|with|for|from|is|are)$', prev)):
+            merged[-1] = prev + ('' if prev.endswith('ulcera') else ' ') + p
+        else:
+            merged.append(p)
+    paras = merged
     out, head = [], None
     for p in paras:
+        for a, b in KENT_FIX: p = p.replace(a, b)
+        p = re.sub(r'(?<=[a-z])- (?=[A-Z])', '. ', p)
+        p = re.sub(r'(?<=\w)- (?!and infra)(?=[a-z])', ' ', p)
+        p = re.sub(r'(?<=[\w.,]) -+ (?=\w)', ' ', p)
+        p = re.sub(r'(?<= )-(?=[a-z])', '', p)
+        p = re.sub(r'\bI(?=(?:ack|actea|aity|aryngeal|ater|eathery|eft|eg|ength|et|iability|ike|ikely|ips|ong|ook|ose|osing|umps|upoid)\b)', 'l', p)
+        p = re.sub(r'(?<=\s)\.(?=[A-Za-z])', '', p)
+        p = re.sub(r'(?<=\s)[_*](?=[a-z])', '', p)
+        p = re.sub(r'(?<=[a-z])_(?=\s|$)', '.', p)
+        p = re.sub(r'(?<=[a-z]{2})\.\.(?=\s|$)', '.', p)
         p = p.replace('whit©', 'white').replace('in •the', 'in the').replace('Ï All the parts', 'All the parts')
         if KENT_HEADING.match(p):
             head = tidy_name(p.replace('FLAWS', 'FLAVUS').replace('SULPHURIC.', 'SULPHURICUS.'))
@@ -153,7 +202,10 @@ def kent(paras, slug):
     return text
 
 # ---- Mure
+MURE_FIX = [('B. Mean, Rio', 'B. Mure, Rio'), ('TEETH, JEWS', 'TEETH, JAWS'), ('Stitch- like', 'Stitch-like'),
+            ('at- tempting', 'attempting'), ('EARS, Eras, &c.:', 'EARS, &c.:')]
 def mure(paras, name):
+    for a, b in MURE_FIX: paras = [p.replace(a, b) for p in paras]
     # the opening block of abbreviation and synonyms ("AMPH.", "CYMBIFERA (MART.) SNAKE-ROOT")
     upper = lambda p: (lambda L: L and sum(c.isupper() for c in L) / len(L) >= 0.85)(re.sub(r'[^A-Za-z]', '', p))
     i = 0
@@ -162,10 +214,19 @@ def mure(paras, name):
     head, paras = ' '.join(paras[:i]), paras[i:]
     if head.strip(' .') == name.upper(): head = ''
     head = re.sub(r'^(?:(?!PORTUG)[A-Z]{1,6}\.\s*-?\s*)+', '', head).strip(' -')
-    out = [f'Synonyms. — {tidy_name(head)}'] if head else []
+    if not head and name == 'Blatta Americana': head = 'KAKERLAT AMERICANA (OAR.) PORTUG.: BARATTA'  # only in the page title
+    syn = re.sub(r'(\(|(?<= )-|\. )([a-z])', lambda m: m.group(1) + m.group(2).upper(), tidy_name(head.upper()))
+    out = [f'Synonyms. — {syn}'] if head else []
+    paras = [q for p in paras for q in re.split(r'(?<=\.) (?=[A-Z]{4,}[A-Z ,&]*:\s)', p)]  # "... tongue. THROAT: ..."
+    merged = []
+    for p in paras:  # a bare group number "150." over its symptoms
+        if merged and re.fullmatch(r'\d+\.', merged[-1]): merged[-1] += ' ' + p
+        else: merged.append(p)
+    paras = merged
     title = None
     for p in paras:
-        m = re.match(r"^(\d+\.\s*)?([A-Z][A-Za-z ,&'-]+?)(\s*,?\s*&c\.)?\s*:\s*", p)
+        p = re.sub(r'^(\w+ day\.) - (?=\d)', r'\1 -', p)
+        m = re.match(r"^(\d+\.\s*)?([A-Z][A-Za-z ,&'-]+?)(\s*,?\s*&[cC]\.)?\s*(?:\.?\s*:|\.\s*-(?=\d))\s*", p)
         if m and upper(m.group(2)) and not m.group(2).startswith('PORTUG'):
             lab = tidy_name(m.group(2).upper().rstrip(' ,')) + (', &c' if m.group(3) else '')
             p = f'{lab}. — {m.group(1) or ""}{p[m.end():]}'  # Hahnemann's arrangement: "HEAD:" -> "Head. — "
@@ -174,7 +235,7 @@ def mure(paras, name):
             if len(t) <= 40: title = tidy_name(t); continue  # a section title over the next paragraph
         out.append(f'{title}\n{p}' if title else p)
         title = None
-    return '\n\n'.join(out)
+    return '\n\n'.join(out).replace('Homoopathic Treatment', 'Homoeopathic Treatment')
 
 def to_text(bid, paras, slug, name):
     if paras and re.fullmatch(r'\[[^\]]{1,20}\]', paras[0]): paras = paras[1:]  # Boger's "[Agn.]"

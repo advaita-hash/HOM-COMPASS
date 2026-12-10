@@ -181,9 +181,9 @@ export const BOOKS: BookMeta[] = [
     author: 'James Tyler Kent',
     label: 'Kent',
     shortTitle: 'Lectures',
-    blurb: 'Kent teaching his students each remedy as a picture of the patient: the mental state and the general symptoms first. 87 of the lectures.',
+    blurb: 'Kent teaching his students each remedy as a picture of the patient: the mental state and the general symptoms first. 86 of the lectures.',
     cover: 'from-art-pine to-art-sea',
-    approxRemedies: 88,
+    approxRemedies: 87,
   },
   {
     id: 'clarke',
@@ -193,7 +193,7 @@ export const BOOKS: BookMeta[] = [
     shortTitle: 'Dictionary',
     blurb: 'Nearly a thousand remedies, each with its clinical uses, characteristics, relations and the full list of symptoms by body region.',
     cover: 'from-art-sea to-art-teal',
-    approxRemedies: 974,
+    approxRemedies: 973,
   },
   {
     id: 'boger',
@@ -203,7 +203,7 @@ export const BOOKS: BookMeta[] = [
     shortTitle: 'Materia Medica',
     blurb: 'Short remedy pictures with the symptoms grouped by body region, from mind to skin.',
     cover: 'from-art-amber to-art-pine',
-    approxRemedies: 202,
+    approxRemedies: 201,
   },
   {
     id: 'lippe',
