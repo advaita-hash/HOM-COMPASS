@@ -34,7 +34,7 @@ function Section({
       </div>
       <ul className="space-y-2">
         {items.map((s, i) => (
-          <li key={i} className="flex gap-2 text-sm leading-relaxed text-slate-700">
+          <li key={i} className="flex gap-2 text-sm leading-relaxed text-black">
             <span aria-hidden className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current ${accent}`} />
             <span>{s}</span>
           </li>

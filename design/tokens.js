@@ -178,6 +178,8 @@ export const tokensPlugin = plugin(({ addBase }) => {
       ':root:not([data-theme="light"])': themeVars(DARK, true),
     },
     ':root[data-theme="dark"]': themeVars(DARK, true),
+    // a sheet of paper: the light theme inside it in every appearance (the book reader's text)
+    '.paper': { ...themeVars(LIGHT, false), colorScheme: 'light' },
   });
 });
 

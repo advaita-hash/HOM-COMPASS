@@ -273,7 +273,7 @@ function RemedyText({
   return (
     <article className="prose-sm max-w-none">
       <RemedyHeading remedy={remedy} common={common} />
-      <div ref={textRef} className="mt-4 space-y-4 font-serif text-subhead leading-relaxed text-slate-700">
+      <div ref={textRef} className="mt-4 space-y-4 font-serif text-subhead leading-relaxed text-black">
         {sections.map(({ heading, items }, i) => {
           const headPins = heading ? pins.get(`${i}.0`)?.section ?? [] : [];
           const text = (j: number) => {
@@ -860,39 +860,42 @@ export default function BookReaderPage() {
                 </div>
               </div>
               </div>
-              {view === 'portrait' ? (
-                <DrugPictureView
-                  remedy={selected}
-                  common={common}
-                  notes={{
-                    count: remedyCount,
-                    remedyName,
-                    onOpen: () => openNotes('remedy'),
-                    onFullText: () => {
-                      // the button goes away with the drug picture: keep focus
-                      // on the reading view, now on Full text
-                      setView('full');
-                      window.setTimeout(() => readingViewRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus(), 0);
-                    },
-                  }}
-                />
-              ) : (
-                <RemedyText
-                  remedy={selected}
-                  common={common}
-                  pins={pins}
-                  active={active}
-                  onOpenNotes={onOpenMarker}
-                  textRef={textRef}
-                  found={found}
-                />
-              )}
-              {/* attribution for the edition the text comes from */}
-              {book?.source && (
-                <p className="mt-8 border-t border-ink/10 pt-4 text-xs leading-relaxed text-ink/70">
-                  Source: {book.source}
-                </p>
-              )}
+              {/* the text on white with black type, in light and dark appearance alike */}
+              <div className="paper rounded-2xl bg-white p-5 text-black shadow-sm ring-1 ring-black/5 sm:p-8">
+                {view === 'portrait' ? (
+                  <DrugPictureView
+                    remedy={selected}
+                    common={common}
+                    notes={{
+                      count: remedyCount,
+                      remedyName,
+                      onOpen: () => openNotes('remedy'),
+                      onFullText: () => {
+                        // the button goes away with the drug picture: keep focus
+                        // on the reading view, now on Full text
+                        setView('full');
+                        window.setTimeout(() => readingViewRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus(), 0);
+                      },
+                    }}
+                  />
+                ) : (
+                  <RemedyText
+                    remedy={selected}
+                    common={common}
+                    pins={pins}
+                    active={active}
+                    onOpenNotes={onOpenMarker}
+                    textRef={textRef}
+                    found={found}
+                  />
+                )}
+                {/* attribution for the edition the text comes from */}
+                {book?.source && (
+                  <p className="mt-8 border-t border-ink/10 pt-4 text-xs leading-relaxed text-ink/70">
+                    Source: {book.source}
+                  </p>
+                )}
+              </div>
             </div>
           ) : (
             !isLoading && (
