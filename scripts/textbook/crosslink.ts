@@ -36,7 +36,11 @@ const CASED_WORD = /[A-Za-zÆŒæœ][A-Za-zÆŒæœ'-]*[A-Za-zÆŒæœ]/g;
 
 const books: Textbook[] = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
 if (!books.length) throw new Error('usage: crosslink.mjs <packed textbook.json>...');
-const reference: BookData[] = ['allen', 'boericke', 'farrington', 'tyler'].map((id) => JSON.parse(fs.readFileSync(`public/books/${id}.json`, 'utf8')));
+// every reference book in the app
+const reference: BookData[] = fs
+  .readdirSync('public/books')
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(`public/books/${f}`, 'utf8')));
 
 // what the textbooks contain, to skip candidates that cannot match; and their topics:
 // whole headings, chapter titles, index entries (each comma item of one too) and opening

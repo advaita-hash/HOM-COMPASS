@@ -34,10 +34,15 @@ a React / Tailwind web app modelled after professional desktop platforms
 - **Repertorisation**: a rubric × remedy grid with live, grade-weighted scoring
   (Σ grade × rubric intensity), remedy ranking and adjustable rubric
   intensities.
-- **Reference Books**: four classic works read in an in-app reader, with notes
-  pinned to passages: Boericke's *Pocket Manual of Homœopathic Materia Medica*,
-  Tyler's *Homœopathic Drug Pictures*, *Allen's Keynotes* and Farrington's
-  *A Clinical Materia Medica*, served as static JSON.
+- **Reference Books**: nine classic works read in an in-app reader (black text
+  on a white page), with notes pinned to passages: Boericke's *Pocket Manual of
+  Homœopathic Materia Medica*, Tyler's *Homœopathic Drug Pictures*, *Allen's
+  Keynotes*, Farrington's *A Clinical Materia Medica*, and from
+  [materiamedica.info](https://www.materiamedica.info/en/free-materia-medica-books.php)
+  Kent's *Lectures on Homoeopathic Materia Medica* (95 lectures), Clarke's
+  *Dictionary of Practical Materia Medica*, Boger's and Lippe's materia medicas
+  and Mure's Brazilian provings (`scripts/ingestion/materiamedica_info/`),
+  served as static JSON. Ask the books uses the first four.
 - **Ask the books**: ask a question and an AI assistant (Claude) answers from
   the reference books, citing the lines it used. Free: Allen and Tyler, a few
   requests a day. A Premium plan (all four books, unlimited) is built but

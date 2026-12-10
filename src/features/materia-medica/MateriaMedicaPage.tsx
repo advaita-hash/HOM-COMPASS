@@ -34,6 +34,11 @@ const SOURCE_BADGE: Record<string, string> = {
   Tyler: 'bg-indigo-100 text-indigo-700',
   Allen: 'bg-amber-100 text-amber-700',
   Farrington: 'bg-pink-100 text-pink-700',
+  Kent: 'bg-blue-100 text-blue-700',
+  Clarke: 'bg-emerald-100 text-emerald-700',
+  Boger: 'bg-violet-100 text-violet-700',
+  Lippe: 'bg-red-100 text-red-700',
+  Mure: 'bg-slate-100 text-slate-700',
 };
 
 /** Display names only: 'Curated' stays the internal key. */
