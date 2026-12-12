@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- HOM-COMPASS · Premium free for 4 weeks · 10 s, 1080×1920. A pure function of time: window.seek(t). -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Premium free promo</title>
+<style>
+  /* the app's own palette (design/tokens.js, light theme) and type (Inter for SF Pro) */
+  :root {
+    --bg: #f4f9f8;
+    --surface: #ffffff;
+    --ink: #0f2420;
+    --ink-2: rgb(15 36 32 / 0.72);
+    --line: rgb(15 36 32 / 0.10);
+    --accent: #26665c;
+    --accent-soft: rgb(38 102 92 / 0.10);
+    --on-accent: #ffffff;
+    --shadow: rgb(15 36 32 / 0.08);
+    --display: 'Inter Display', 'Inter', sans-serif;
+    --ui: 'Inter', sans-serif;
+  }
+  html, body { margin: 0; overflow-x: clip; background: var(--bg); }
+  body { width: 1080px; height: 1920px; overflow: hidden; position: relative; font-family: var(--ui); color: var(--ink); }
+  .abs { position: absolute; left: 96px; right: 96px; }
+
+  #brand { top: 112px; display: flex; align-items: center; gap: 20px; font: 600 40px/1 var(--ui); }
+  #brand svg { width: 64px; height: 64px; }
+
+  .mask { overflow: hidden; }
+  #h1 { top: 232px; font: 800 200px/1.02 var(--display); letter-spacing: -0.04em; }
+  #h2 { top: 436px; font: 800 200px/1.02 var(--display); letter-spacing: -0.04em; }
+  #h2 .free { color: var(--accent); }
+  #sub { top: 668px; font: 500 52px/1.2 var(--ui); color: var(--ink-2); }
+
+  .card { left: 96px; right: 96px; height: 160px; background: var(--surface); border-radius: 32px;
+          box-shadow: 0 2px 4px var(--shadow), 0 12px 32px var(--shadow); display: flex; align-items: center; gap: 32px; padding: 0 36px; box-sizing: border-box; }
+  .card .ic { width: 88px; height: 88px; border-radius: 24px; background: var(--accent-soft); display: grid; place-items: center; flex: none; }
+  .card .ic svg { width: 48px; height: 48px; stroke: var(--accent); }
+  .card b { display: block; font: 700 50px/1.15 var(--ui); }
+  .card span { display: block; font: 500 36px/1.25 var(--ui); color: var(--ink-2); margin-top: 6px; }
+
+  #tl-label { top: 0; font: 700 48px/1.1 var(--ui); color: var(--accent); }
+  #tl-bar { top: 1604px; height: 28px; border-radius: 14px; background: var(--line); overflow: hidden; }
+  #tl-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: 0 50%; }
+  #tl-weeks { top: 1652px; display: grid; grid-template-columns: repeat(4, 1fr); font: 600 34px/1 var(--ui); color: var(--ink-2); }
+  #tl-weeks div { text-align: left; }
+  #tl-weeks div.on { color: var(--ink); }
+  #tl-ticks { top: 1598px; height: 40px; }
+  #tl-ticks i { position: absolute; top: 0; width: 4px; height: 40px; background: var(--bg); }
+
+  #after { font: 500 34px/44px var(--ui); color: var(--ink-2); }
+  #cta { top: 1784px; left: 96px; right: auto; height: 96px; padding: 0 44px; border-radius: 48px; background: var(--accent); color: var(--on-accent);
+         font: 700 42px/96px var(--ui); white-space: nowrap; transform-origin: 0 50%; }
+</style>
+</head>
+<body>
+  <div id="brand" class="abs">__LOGO__<span>HOM-COMPASS</span></div>
+  <div class="abs mask" style="top:232px;height:212px"><div id="h1">Premium</div></div>
+  <div class="abs mask" style="top:436px;height:212px"><div id="h2">is <span class="free">free.</span></div></div>
+  <div class="abs mask" style="top:668px;height:70px"><div id="sub">For everyone, for 4 weeks.</div></div>
+
+  <div id="c0" class="abs card" style="top:800px"><div class="ic">__ICON_sparkles__</div><div><b>All four classic books</b><span>Ask the books answers from all four.</span></div></div>
+  <div id="c1" class="abs card" style="top:976px"><div class="ic">__ICON_infinity__</div><div><b>No daily limit</b><span>Ask as many questions as you like.</span></div></div>
+  <div id="c2" class="abs card" style="top:1152px"><div class="ic">__ICON_list-tree__</div><div><b>Rubrics from old text</b><span>Unlimited, for every symptom.</span></div></div>
+  <div id="c3" class="abs card" style="top:1328px"><div class="ic">__ICON_crown__</div><div><b>The most capable assistant</b><span>Our largest AI model answers you.</span></div></div>
+
+  <div class="abs mask" style="top:1528px;height:58px"><div id="tl-label" style="position:relative">Free for 4 weeks only</div></div>
+  <div id="tl-bar" class="abs"><div id="tl-fill"></div></div>
+  <div id="tl-ticks" class="abs"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+  <div id="tl-weeks" class="abs"><div>Week 1</div><div>Week 2</div><div>Week 3</div><div>Week 4</div></div>
+  <div class="abs mask" style="top:1708px;height:44px"><div id="after">Then back to the Free plan.</div></div>
+  <div id="cta" class="abs">hom-compass.vercel.app</div>
+
+<script>
+// ---- closed-form springs (no easing curves, no state between frames) ----------------
+const PRESETS = {
+  snappy: { f: 2.4, z: 0.82 },   // buttons, leading edges
+  default: { f: 1.6, z: 0.86 },  // cards, containers
+  heavy: { f: 1.25, z: 1 },      // big type: no overshoot
+};
+function spring(t, p) {
+  if (t <= 0) return 0;
+  const w = 2 * Math.PI * p.f, z = p.z;
+  if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+const s = (t, at, preset) => spring(t - at, PRESETS[preset]);
+// a value with several targets: one spring per change, each from its own time
+function track(t, from, changes, preset) {
+  let v = from, prev = from;
+  for (const [at, to] of changes) { v += (to - prev) * s(t, at, preset); prev = to; }
+  return v;
+}
+const $ = (id) => document.getElementById(id);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+// ---- the score's grid: 120 BPM, a beat every 0.5 s ------------------------------------
+const BEAT = 0.5;
+const T = {
+  brand: -0.25, h1: 0, h2: 0.5, sub: 1.5,  // entrances start on the beat grid (beats.json)
+  cards: [2.5, 3.5, 4.5, 5.5],
+  label: 6.5, weeks: [7, 7.5, 8, 8.5], after: 9, cta: 9,
+};
+
+window.seek = (t) => {
+  // brand: slides in from the left edge
+  const b = s(t, T.brand, 'snappy');
+  $('brand').style.transform = `translateX(${(1 - b) * -60}px)`;
+  $('brand').style.opacity = clamp01(b * 1.5);
+
+  // headline lines rise out of their masks
+  $('h1').style.transform = `translateY(${(1 - s(t, T.h1, 'heavy')) * 105}%)`;
+  $('h2').style.transform = `translateY(${(1 - s(t, T.h2, 'heavy')) * 105}%)`;
+  $('sub').style.transform = `translateY(${(1 - s(t, T.sub, 'default')) * 110}%)`;
+
+  // premium features slide in from the right, one per two beats
+  T.cards.forEach((at, i) => {
+    const k = s(t, at, 'default');
+    $('c' + i).style.transform = `translateX(${(1 - k) * 1180}px)`;
+    // its icon settles a moment after the card starts moving
+    const ic = s(t, at + 0.15, 'snappy');
+    $('c' + i).querySelector('.ic').style.transform = `scale(${0.55 + 0.45 * ic})`;
+  });
+
+  // the 4-week timeline: the label rises, then the bar fills a week per beat
+  $('tl-label').style.transform = `translateY(${(1 - s(t, T.label, 'default')) * 110}%)`;
+  const barIn = s(t, T.label, 'default');
+  $('tl-bar').style.transform = `translateX(${(1 - barIn) * 1180}px)`;
+  $('tl-ticks').style.transform = `translateX(${(1 - barIn) * 1180}px)`;
+  $('tl-weeks').style.transform = `translateX(${(1 - barIn) * 1180}px)`;
+  const fill = track(t, 0, T.weeks.map((at, i) => [at, (i + 1) / 4]), 'snappy');
+  $('tl-fill').style.transform = `scaleX(${clamp01(fill)})`;
+  [...$('tl-weeks').children].forEach((d, i) => d.classList.toggle('on', t >= T.weeks[i]));
+
+  $('after').style.transform = `translateY(${(1 - s(t, T.after, 'default')) * 120}%)`;
+  // the call to action: in from below, last
+  const c = s(t, T.cta, 'snappy');
+  $('cta').style.transform = `translateY(${(1 - c) * 220}px)`;
+};
+window.seek(0);
+</script>
+</body>
+</html>
