@@ -1,4 +1,5 @@
 import { FREE_DAILY } from '../src/features/ask/freeDaily';
+import { freePremiumNow } from '../src/lib/freePremium';
 import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from '../src/lib/commonRoomConfig';
 
 // Shared by the assistants (api/ask.ts, api/rubrics.ts): who is asking, whether
@@ -38,6 +39,10 @@ export async function commonRoomUser(token: string): Promise<{ id: string; premi
   });
   return { id, premium: rpc.ok && (await rpc.json()) === true };
 }
+
+/** The plan a request runs on: Premium for Common Room Premium members, and for everyone during the free-Premium offer. */
+export const tierOf = (premium: boolean | undefined, now = Date.now()): 'free' | 'premium' =>
+  premium || freePremiumNow(now) ? 'premium' : 'free';
 
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

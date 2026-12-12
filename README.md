@@ -47,8 +47,10 @@ a React / Tailwind web app modelled after professional desktop platforms
   end with "[The source text ends here.]".
 - **Ask the books**: ask a question and an AI assistant (Claude) answers from
   the reference books, citing the lines it used. Free: Allen and Tyler, a few
-  requests a day. A Premium plan (all four books, unlimited) is built but
-  hidden until Common Room offers it (`PREMIUM_ON_SALE` in `src/lib/commonRoom.ts`).
+  requests a day. Premium (all four books, unlimited, the most capable model)
+  is free for everyone until 8 January 2027 (`src/lib/freePremium.ts`); buying
+  it stays hidden until Common Room offers it (`PREMIUM_ON_SALE` in
+  `src/lib/commonRoom.ts`).
 - **Rubrics from old text**: paste a symptom in 19th-century medical English
   and an AI assistant finds matching rubrics in Repertorium Publicum; every
   rubric is checked to exist. Shares the free daily allowance with Ask the

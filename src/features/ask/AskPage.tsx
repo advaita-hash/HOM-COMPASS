@@ -8,6 +8,7 @@ import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 import { FREE_DAILY, freeLeft, useAsk } from './askStore';
 import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
+import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../lib/freePremium';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 
@@ -47,7 +48,8 @@ export default function AskPage() {
   // HOM-COMPASS Premium is Common Room Premium (one purchase, one login)
   const session = useCommonRoomSession();
   const profile = useCommonRoomProfile(session?.user.id);
-  const premium = profile.data?.premium === true;
+  // Common Room Premium, or everyone during the free-Premium offer
+  const premium = profile.data?.premium === true || freePremiumNow();
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
   const [busy, setBusy] = useState(false);
@@ -181,6 +183,7 @@ export default function AskPage() {
         {premium ? (
           <span className="inline-flex items-center gap-2 font-medium text-ink/90">
             <Crown className="h-4 w-4 text-amber-600" aria-hidden /> Premium · Boericke, Tyler, Allen and Farrington
+            {profile.data?.premium !== true && freePremiumNow() && <> · free for everyone until {FREE_PREMIUM_LAST_DAY}</>}
           </span>
         ) : (
           <>

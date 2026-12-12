@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Crown, ListTree, Loader2, Plus } from 'lucide-react';
 import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
+import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../lib/freePremium';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
 import { FREE_DAILY, freeLeft, useAsk } from '../ask/askStore';
@@ -52,7 +53,8 @@ function AddToCase({ id }: { id: string }) {
 export default function RubricsFromTextPage() {
   const session = useCommonRoomSession();
   const profile = useCommonRoomProfile(session?.user.id);
-  const premium = profile.data?.premium === true;
+  // Common Room Premium, or everyone during the free-Premium offer
+  const premium = profile.data?.premium === true || freePremiumNow();
   const left = useAsk(freeLeft);
   // rubric ids belong to the full Kent repertory; the case can only take them while it is chosen
   const kentChosen = useRepertorySelection((s) => s.id) === 'kent';
@@ -102,6 +104,7 @@ export default function RubricsFromTextPage() {
         {premium ? (
           <span className="inline-flex items-center gap-2 font-medium text-ink/90">
             <Crown className="h-4 w-4 text-amber-600" aria-hidden /> Premium · the most capable assistant, unlimited
+            {profile.data?.premium !== true && freePremiumNow() && <> · free for everyone until {FREE_PREMIUM_LAST_DAY}</>}
           </span>
         ) : (
           <>

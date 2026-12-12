@@ -1,5 +1,12 @@
 import { FREE_DAILY } from '../../ask/freeDaily';
+import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../../lib/freePremium';
 import type { Tour } from '../types';
+
+// the plan step reads the free-Premium offer while it runs
+const PLAN_TITLE = freePremiumNow() ? 'Premium, free for now' : 'Your daily requests';
+const PLAN_BODY = freePremiumNow()
+  ? `Until ${FREE_PREMIUM_LAST_DAY}, everyone gets Premium free: answers from all four books, no daily limit, and the most capable assistant.`
+  : `Answers use Allen and Tyler, ${FREE_DAILY} requests a day, shared with Rubrics from old text.`;
 
 // The plan line, the question box, then the sources list (shown once an
 // answer has cited something; a centred card explains it before then).
@@ -14,8 +21,8 @@ export default {
     {
       id: 'plan',
       target: 'ask-plan',
-      title: 'Your daily requests',
-      body: `Answers use Allen and Tyler, ${FREE_DAILY} requests a day, shared with Rubrics from old text.`,
+      title: `${PLAN_TITLE}`,
+      body: `${PLAN_BODY}`,
     },
     {
       id: 'question',

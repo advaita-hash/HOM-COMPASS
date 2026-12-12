@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { type CompactKent, type RubricHit, searchRubrics, verbatimRubric } from '../src/features/rubrics/searchRubrics';
-import { clientIp, commonRoomUser, json, takeFreeQuestion } from './_tier';
+import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tier';
 
 // ---------------------------------------------------------------------------
 // "Rubrics from old text": turns 19th-century symptom text into rubrics of the
@@ -106,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   const user = token ? await commonRoomUser(token).catch(() => null) : null;
-  const tier = user?.premium ? 'premium' : 'free';
+  const tier = tierOf(user?.premium);
   if (tier === 'free' && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`)) return json(429, { error: 'limit', tier });
 
   const book = loadKent();

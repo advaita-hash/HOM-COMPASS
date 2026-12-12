@@ -3,7 +3,7 @@ import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import type { BookData } from '../src/features/books/types';
 import { type SourceBook, retrieve } from '../src/features/ask/retrieve';
-import { clientIp, commonRoomUser, json, takeFreeQuestion } from './_tier';
+import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tier';
 
 // ---------------------------------------------------------------------------
 // "Ask the books": answers a question from the reference books only, citing
@@ -64,7 +64,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   const user = token ? await commonRoomUser(token).catch(() => null) : null;
-  const tier: Tier = user?.premium ? 'premium' : 'free';
+  const tier: Tier = tierOf(user?.premium);
   const books: SourceBook[] = TIERS[tier].books.map((id) => ({ id, label: LABELS[id], data: loadBook(id) }));
   const passages = retrieve(question, books);
   if (!passages.length) return json(200, { error: 'no-passages', tier });
