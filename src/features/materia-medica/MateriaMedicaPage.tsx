@@ -7,7 +7,8 @@ import { REMEDIES, getRemedyById } from '../../data/remedies';
 import { RemedyDetail } from '../remedy/RemedyDetail';
 import { BookCrossLinks } from '../books/BookCrossLinks';
 import { useQueries } from '@tanstack/react-query';
-import { BOOKS, bookQueryOptions } from '../books/booksIndex';
+import { BOOKS, bookQueryOptions, useBookNames } from '../books/booksIndex';
+import type { BookData } from '../books/types';
 import { commonNameFor } from '../books/commonName';
 import { canonicalName } from '../../lib/remedyName';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -49,8 +50,11 @@ function RemedyBrowser() {
   const [source, setSource] = useState<'All' | Source>('All');
   /** Search remedy names, or every line of the books' text. */
   const [mode, setMode] = useState<'names' | 'text'>('names');
-  const books = useQueries({ queries: BOOKS.map((b) => bookQueryOptions(b.id)) });
-  const loading = books.some((b) => b.isLoading);
+  // the list needs only names (one small file); the books' text loads for a text search
+  const names = useBookNames();
+  const books = useQueries({ queries: BOOKS.map((b) => ({ ...bookQueryOptions(b.id), enabled: mode === 'text' })) });
+  const loading = names.isLoading;
+  const textLoading = mode === 'text' && books.some((b) => b.isLoading);
   const text = useTextSearch(
     books.map((b) => b.data),
     useDeferredValue(query),
@@ -67,9 +71,12 @@ function RemedyBrowser() {
         sub: r.essence,
         to: `/materia-medica/${r.id}`,
       });
-    const boericke = books[BOOKS.findIndex((b) => b.id === 'boericke')]?.data;
-    BOOKS.forEach((meta, i) => {
-      for (const r of books[i].data?.remedies ?? [])
+    // common names come from Boericke's chapter names (commonNameFor reads names only)
+    const boericke: BookData | undefined = names.data && {
+      id: 'boericke', title: '', author: '', source: '', remedyCount: 0, remedies: names.data.boericke ?? [],
+    };
+    BOOKS.forEach((meta) => {
+      for (const r of names.data?.[meta.id] ?? [])
         out.push({
           key: `${meta.id}-${r.slug}`,
           name: r.name,
@@ -79,8 +86,7 @@ function RemedyBrowser() {
         });
     });
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [books.map((b) => b.dataUpdatedAt).join()]);
+  }, [names.data]);
 
   const nameCounts = useMemo(() => {
     const c: Record<string, number> = { All: entries.length, Curated: 0 };
@@ -162,9 +168,9 @@ function RemedyBrowser() {
         />
       </div>
 
-      {loading && (
+      {(loading || textLoading) && (
         <div className="flex items-center gap-2 p-6 text-sm text-ink/70">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading the reference books…
+          <Loader2 className="h-4 w-4 animate-spin" /> {textLoading ? 'Loading the reference books…' : 'Loading remedies…'}
         </div>
       )}
 

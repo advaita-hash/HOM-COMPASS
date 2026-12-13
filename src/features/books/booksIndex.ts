@@ -263,6 +263,25 @@ export function bookQueryOptions(id: string) {
   };
 }
 
+/**
+ * Every book's chapter names (public/book-names.json, from scripts/build-names.mjs):
+ * enough to list remedies without downloading the books. Chapters come without text.
+ */
+export function useBookNames() {
+  return useQuery({
+    queryKey: ['book-names'],
+    staleTime: Infinity,
+    queryFn: async (): Promise<Record<string, BookRemedy[]>> => {
+      const res = await fetch(`${import.meta.env.BASE_URL}book-names.json`);
+      if (!res.ok) throw new Error(`Could not load the remedy names (${res.status})`);
+      const raw: Record<string, [string, string, string | null][]> = await res.json();
+      return Object.fromEntries(
+        Object.entries(raw).map(([id, rows]) => [id, rows.map(([slug, name, commonName]) => ({ slug, name, commonName, text: '' }))]),
+      );
+    },
+  });
+}
+
 /** Load a book's full text payload (cached by TanStack Query). */
 export function useBook(id: string | undefined) {
   return useQuery({ ...bookQueryOptions(id as string), enabled: Boolean(id) });
