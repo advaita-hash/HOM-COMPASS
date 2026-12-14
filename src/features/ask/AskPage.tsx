@@ -6,7 +6,8 @@ import { BookOpenText, Crown, Loader2, Sparkles } from 'lucide-react';
 import { DISCLAIMER } from '../../components/ClinicalDisclaimer';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
-import { FREE_DAILY, freeLeft, useAsk } from './askStore';
+import { freeLeft, useAsk } from './askStore';
+import { dailyLimit } from './freeDaily';
 import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
 import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../lib/freePremium';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
@@ -30,7 +31,7 @@ interface Cite {
 const EXAMPLES = ['Compare Apis and Apocynum in dropsy', 'Drug picture of Alumina', 'Baptisia in fever'];
 
 const MESSAGES: Record<string, string> = {
-  limit: `You've used today's ${FREE_DAILY} free requests (Ask the books and Rubrics from old text share them). They come back tomorrow (midnight UTC).`,
+  limit: `You've used today's requests (Ask the books and Rubrics from old text share them). They come back tomorrow (midnight UTC).`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'no-passages': 'None of the books in your plan has a chapter or line about this. Try naming the remedies, e.g. “Compare Apis and Apocynum in dropsy”.',
   'bad-question': 'Please ask a question of 3 to 600 characters.',
@@ -44,12 +45,15 @@ export default function AskPage() {
   usePageTour('ask');
   const countFreeQuestion = useAsk((s) => s.countFreeQuestion);
   const exhaust = useAsk((s) => s.exhaust);
-  const left = useAsk(freeLeft);
   // HOM-COMPASS Premium is Common Room Premium (one purchase, one login)
   const session = useCommonRoomSession();
   const profile = useCommonRoomProfile(session?.user.id);
   // Common Room Premium, or everyone during the free-Premium offer
-  const premium = profile.data?.premium === true || freePremiumNow();
+  const member = profile.data?.premium === true;
+  const premium = member || freePremiumNow();
+  // members are unlimited; everyone else counts today's requests
+  const limit = dailyLimit(member);
+  const left = useAsk((s) => freeLeft(s, limit));
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,7 +67,7 @@ export default function AskPage() {
 
   async function ask(q: string) {
     if (!q.trim() || busy) return;
-    if (!premium && left <= 0) return setError('limit');
+    if (left <= 0) return setError('limit');
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
@@ -86,7 +90,7 @@ export default function AskPage() {
       if (!res.ok || !res.headers.get('content-type')?.includes('ndjson')) {
         const body = await res.json().catch(() => ({}));
         if (body.tier) setTier(body.tier);
-        if (body.error === 'limit') exhaust(); // the server's count wins
+        if (body.error === 'limit' && !member) exhaust(limit); // the server's count wins
         setError(body.error ?? 'failed');
         return;
       }
@@ -107,7 +111,7 @@ export default function AskPage() {
           if (e.t === 'sources') {
             setTier(e.tier);
             setDocs(e.docs);
-            if (e.tier === 'free') countFreeQuestion();
+            if (!member) countFreeQuestion();
           } else if (e.t === 'text')
             setBlocks((b) => ({ ...b, [e.i]: { text: (b[e.i]?.text ?? '') + e.d, cites: b[e.i]?.cites ?? [] } }));
           else if (e.t === 'cite')
@@ -182,14 +186,18 @@ export default function AskPage() {
       <div data-tour="ask-plan" className="card mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 p-3 text-sm">
         {premium ? (
           <span className="inline-flex items-center gap-2 font-medium text-ink/90">
-            <Crown className="h-4 w-4 text-amber-600" aria-hidden /> Premium · Boericke, Tyler, Allen and Farrington
-            {profile.data?.premium !== true && freePremiumNow() && <> · free for everyone until {FREE_PREMIUM_LAST_DAY}</>}
+            <Crown className="h-4 w-4 shrink-0 text-amber-600" aria-hidden /> Premium · Boericke, Tyler, Allen and Farrington
+            {!member && (
+              <>
+                {' '}· free for everyone until {FREE_PREMIUM_LAST_DAY} · {left} of {limit} requests left today, shared with Rubrics from old text
+              </>
+            )}
           </span>
         ) : (
           <>
             <span className="text-ink/80">
               <span className="font-medium text-ink/90">Free</span> · Allen and Tyler ·{' '}
-              {left} of {FREE_DAILY} free requests left today, shared with Rubrics from old text
+              {left} of {limit} free requests left today, shared with Rubrics from old text
             </span>
             {PREMIUM_ON_SALE && (
               <button
@@ -240,7 +248,7 @@ export default function AskPage() {
           Your question is sent to Anthropic’s Claude to answer it. Don’t include a patient’s name or other identifying details.
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button type="submit" className="btn-primary" disabled={busy || !question.trim() || (!premium && left <= 0)}>
+          <button type="submit" className="btn-primary" disabled={busy || !question.trim() || left <= 0}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
             {busy ? 'Answering…' : 'Ask'}
           </button>

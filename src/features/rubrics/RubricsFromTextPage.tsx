@@ -5,7 +5,8 @@ import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
 import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../lib/freePremium';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
-import { FREE_DAILY, freeLeft, useAsk } from '../ask/askStore';
+import { freeLeft, useAsk } from '../ask/askStore';
+import { dailyLimit } from '../ask/freeDaily';
 import { useRepertorySelection } from '../repertory/repertoryData';
 import { useWorksheet } from '../repertory/worksheetStore';
 
@@ -22,7 +23,7 @@ const EXAMPLE =
   'Violent cephalalgia in the occiput, aggravated by the slightest motion, accompanied by profuse lachrymation and great melancholia.';
 
 const MESSAGES: Record<string, string> = {
-  limit: `You’ve used today’s ${FREE_DAILY} free requests (Rubrics from old text and Ask the books share them). They come back tomorrow (midnight UTC).`,
+  limit: `You’ve used today’s requests (Rubrics from old text and Ask the books share them). They come back tomorrow (midnight UTC).`,
   'not-configured': 'The assistant isn’t switched on yet. Please try again later.',
   'bad-text': 'Please paste 3 to 1,500 characters of text.',
   refused: 'The assistant couldn’t help with this text. Try rewording it.',
@@ -54,8 +55,11 @@ export default function RubricsFromTextPage() {
   const session = useCommonRoomSession();
   const profile = useCommonRoomProfile(session?.user.id);
   // Common Room Premium, or everyone during the free-Premium offer
-  const premium = profile.data?.premium === true || freePremiumNow();
-  const left = useAsk(freeLeft);
+  const member = profile.data?.premium === true;
+  const premium = member || freePremiumNow();
+  // members are unlimited; everyone else counts today's requests
+  const limit = dailyLimit(member);
+  const left = useAsk((s) => freeLeft(s, limit));
   // rubric ids belong to the full Kent repertory; the case can only take them while it is chosen
   const kentChosen = useRepertorySelection((s) => s.id) === 'kent';
   const [text, setText] = useState('');
@@ -67,7 +71,7 @@ export default function RubricsFromTextPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!text.trim() || busy) return;
-    if (!premium && left <= 0) return setError('limit');
+    if (left <= 0) return setError('limit');
     setBusy(true);
     setError(null);
     setResult(null);
@@ -78,8 +82,11 @@ export default function RubricsFromTextPage() {
         body: JSON.stringify({ text: text.trim() }),
       });
       const data = (await res.json().catch(() => ({ error: 'failed' }))) as { error?: string; tier?: string; rubrics?: Found[]; unmatched?: string[] };
-      // every free reply but 'limit' used one of the day's requests on the server
-      if (data.tier === 'free') useAsk.getState()[data.error === 'limit' ? 'exhaust' : 'countFreeQuestion']();
+      // every counted reply but 'limit' used one of the day's requests on the server (a reply with no tier never reached the count)
+      if (data.tier && !member) {
+        if (data.error === 'limit') useAsk.getState().exhaust(limit);
+        else useAsk.getState().countFreeQuestion();
+      }
       if (data.error || !data.rubrics) setError(data.error ?? 'failed');
       else setResult({ rubrics: data.rubrics, unmatched: data.unmatched ?? [] });
     } catch {
@@ -103,13 +110,13 @@ export default function RubricsFromTextPage() {
       <div className="card mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 p-3 text-sm">
         {premium ? (
           <span className="inline-flex items-center gap-2 font-medium text-ink/90">
-            <Crown className="h-4 w-4 text-amber-600" aria-hidden /> Premium · the most capable assistant, unlimited
-            {profile.data?.premium !== true && freePremiumNow() && <> · free for everyone until {FREE_PREMIUM_LAST_DAY}</>}
+            <Crown className="h-4 w-4 shrink-0 text-amber-600" aria-hidden /> Premium · the most capable assistant
+            {member ? ', unlimited' : <> · free for everyone until {FREE_PREMIUM_LAST_DAY} · {left} of {limit} requests left today, shared with Ask the books</>}
           </span>
         ) : (
           <>
             <span className="text-ink/80">
-              <span className="font-medium text-ink/90">Free</span> · {left} of {FREE_DAILY} free requests left today, shared with Ask the books
+              <span className="font-medium text-ink/90">Free</span> · {left} of {limit} free requests left today, shared with Ask the books
             </span>
             {PREMIUM_ON_SALE && (
               <button type="button" className="tap ml-auto font-medium text-brand-700 hover:underline" aria-expanded={unlockOpen} onClick={() => setUnlockOpen((o) => !o)}>

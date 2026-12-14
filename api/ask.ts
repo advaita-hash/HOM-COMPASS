@@ -3,6 +3,7 @@ import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import type { BookData } from '../src/features/books/types';
 import { type SourceBook, retrieve } from '../src/features/ask/retrieve';
+import { dailyLimit } from '../src/features/ask/freeDaily';
 import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tier';
 
 // ---------------------------------------------------------------------------
@@ -12,6 +13,7 @@ import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tie
 //
 //   free     Claude Haiku 5.5 · Allen and Tyler · FREE_DAILY a day (src/features/ask/freeDaily.ts)
 //   premium  Claude Opus 5.5  · all four books  · Common Room Premium
+//            (everyone during the free-Premium offer, FREE_PREMIUM_DAILY a day)
 //
 // Environment: ANTHROPIC_API_KEY (required).
 // The response is NDJSON, one event per line:
@@ -69,7 +71,8 @@ export async function POST(request: Request): Promise<Response> {
   const passages = retrieve(question, books);
   if (!passages.length) return json(200, { error: 'no-passages', tier });
 
-  if (tier === 'free' && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`)) return json(429, { error: 'limit', tier });
+  const limit = dailyLimit(user?.premium);
+  if (limit < Infinity && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`, limit)) return json(429, { error: 'limit', tier });
 
   // one retry at most: the function has 60 s (vercel.json), and the SDK's default retries could outlast it
   const client = new Anthropic({ maxRetries: 1 });

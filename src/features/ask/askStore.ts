@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistedObject, safeStorage } from '../../lib/safeStorage';
-import { FREE_DAILY } from './freeDaily';
-
 // counted here on the device; the server counts the same allowance per account or network
-export { FREE_DAILY };
 
 // the server's day (UTC), so this counter refills when the server's does
 const today = () => new Date().toISOString().slice(0, 10);
@@ -15,8 +12,8 @@ interface AskState {
   /** Free requests used on `day`. */
   used: number;
   countFreeQuestion: () => void;
-  /** The server said today's allowance is used up. */
-  exhaust: () => void;
+  /** The server said today's allowance (`limit`) is used up. */
+  exhaust: (limit: number) => void;
 }
 
 export const useAsk = create<AskState>()(
@@ -28,7 +25,7 @@ export const useAsk = create<AskState>()(
         const d = today();
         set({ day: d, used: get().day === d ? get().used + 1 : 1 });
       },
-      exhaust: () => set({ day: today(), used: FREE_DAILY }),
+      exhaust: (limit) => set({ day: today(), used: limit }),
     }),
     {
       name: 'hom-compass.ask',
@@ -45,5 +42,5 @@ export const useAsk = create<AskState>()(
   ),
 );
 
-/** Free requests left today. */
-export const freeLeft = (s: Pick<AskState, 'day' | 'used'>) => Math.max(0, FREE_DAILY - (s.day === today() ? s.used : 0));
+/** Requests left today of `limit` (dailyLimit in ./freeDaily). */
+export const freeLeft = (s: Pick<AskState, 'day' | 'used'>, limit: number) => Math.max(0, limit - (s.day === today() ? s.used : 0));

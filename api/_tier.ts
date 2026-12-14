@@ -1,4 +1,3 @@
-import { FREE_DAILY } from '../src/features/ask/freeDaily';
 import { freePremiumNow } from '../src/lib/freePremium';
 import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from '../src/lib/commonRoomConfig';
 
@@ -7,16 +6,17 @@ import { COMMON_ROOM_PUBLISHABLE_KEY, COMMON_ROOM_SUPABASE_URL } from '../src/li
 // not deployed as endpoints of their own.
 
 /**
- * Free requests per account (or network, signed out) per day.
+ * Counts one request per account (or network, signed out) against today's
+ * `limit` (dailyLimit in src/features/ask/freeDaily.ts); false once it is used up.
  * shortcut: counted in this server instance's memory, so a new instance starts
  * from zero; move to a shared store (or Common Room's database) when abuse shows.
  */
 const freeUse = new Map<string, { day: string; n: number }>();
-export function takeFreeQuestion(who: string): boolean {
+export function takeFreeQuestion(who: string, limit: number): boolean {
   const day = new Date().toISOString().slice(0, 10);
   const u = freeUse.get(who);
   const n = u && u.day === day ? u.n : 0;
-  if (n >= FREE_DAILY) return false;
+  if (n >= limit) return false;
   freeUse.set(who, { day, n: n + 1 });
   return true;
 }

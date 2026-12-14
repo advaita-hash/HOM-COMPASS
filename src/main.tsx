@@ -40,7 +40,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     {/* Last resort: anything the per-screen boundaries in App miss. */}
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        {/* v6 behaviour: inputs bound to the URL (Textbooks search) need synchronous updates */}
+        <BrowserRouter useTransitions={false}>
           <App />
         </BrowserRouter>
       </QueryClientProvider>

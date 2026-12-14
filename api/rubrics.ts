@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { type CompactKent, type RubricHit, searchRubrics, verbatimRubric } from '../src/features/rubrics/searchRubrics';
+import { dailyLimit } from '../src/features/ask/freeDaily';
 import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tier';
 
 // ---------------------------------------------------------------------------
@@ -13,6 +14,7 @@ import { clientIp, commonRoomUser, json, takeFreeQuestion, tierOf } from './_tie
 //
 //   free     Claude Haiku 5.5 · FREE_DAILY a day (src/features/ask/freeDaily.ts)
 //   premium  Claude Opus 5.5  · Common Room Premium
+//            (everyone during the free-Premium offer, FREE_PREMIUM_DAILY a day)
 //
 // Response: {tier, rubrics: [{phrase, meaning, id, rubric, remedies, reason}],
 // unmatched: [phrase]} or {error}.
@@ -107,7 +109,8 @@ export async function POST(request: Request): Promise<Response> {
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   const user = token ? await commonRoomUser(token).catch(() => null) : null;
   const tier = tierOf(user?.premium);
-  if (tier === 'free' && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`)) return json(429, { error: 'limit', tier });
+  const limit = dailyLimit(user?.premium);
+  if (limit < Infinity && !takeFreeQuestion(user ? `user:${user.id}` : `ip:${clientIp(request)}`, limit)) return json(429, { error: 'limit', tier });
 
   const book = loadKent();
   const client = new Anthropic({ maxRetries: 1 });
