@@ -24,7 +24,7 @@ function icon(name) {
 }
 let html = fs.readFileSync(path.join(here, 'film.html'), 'utf8')
   .replace('__LOGO__', fs.readFileSync(path.join(root, 'public/compass.svg'), 'utf8'));
-for (const name of ['sparkles', 'infinity', 'list-tree', 'crown']) html = html.replace(`__ICON_${name}__`, icon(name));
+for (const name of ['sparkles', 'calendar-check', 'list-tree', 'crown']) html = html.replace(`__ICON_${name}__`, icon(name));
 fs.mkdirSync(out, { recursive: true });
 const page_ = path.join(out, 'film.built.html');
 fs.writeFileSync(page_, html);
