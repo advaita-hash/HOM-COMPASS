@@ -7,6 +7,7 @@ import {
   Library,
   Trash2,
 } from 'lucide-react';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import {
@@ -210,37 +211,39 @@ export default function LibraryPage() {
       </div>
 
       {/* Catalogue */}
-      <section className="mt-6">
+      <Collapsible as="section" className="mt-6">
         <div className="mb-2 flex items-center justify-between">
           <h2 data-tour="library-catalogue" className="text-sm font-semibold text-slate-700">
-            Catalogue{' '}
+            <CollapseToggle>Catalogue</CollapseToggle>{' '}
             <span className="ml-1 rounded-full bg-slate-100 px-2 py-1 text-xs text-ink/70">
               {books.length}
             </span>
           </h2>
         </div>
 
-        {books.length === 0 ? (
-          <div className="card">
-            <EmptyState
-              icon={Library}
-              title="No books yet"
-              description="Add a book file to list it here. Only its name, type and size are kept."
-              action={
-                <button className="btn-primary" onClick={() => inputRef.current?.click()}>
-                  <FilePlus className="h-4 w-4" aria-hidden /> Add a book
-                </button>
-              }
-            />
-          </div>
-        ) : (
-          <div className="card overflow-hidden">
-            {books.map((book, i) => (
-              <BookRow key={book.id} book={book} first={i === 0} />
-            ))}
-          </div>
-        )}
-      </section>
+        <CollapseBody>
+          {books.length === 0 ? (
+            <div className="card">
+              <EmptyState
+                icon={Library}
+                title="No books yet"
+                description="Add a book file to list it here. Only its name, type and size are kept."
+                action={
+                  <button className="btn-primary" onClick={() => inputRef.current?.click()}>
+                    <FilePlus className="h-4 w-4" aria-hidden /> Add a book
+                  </button>
+                }
+              />
+            </div>
+          ) : (
+            <div className="card overflow-hidden">
+              {books.map((book, i) => (
+                <BookRow key={book.id} book={book} first={i === 0} />
+              ))}
+            </div>
+          )}
+        </CollapseBody>
+      </Collapsible>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { CircleHelp, Lightbulb, Play, RotateCcw } from 'lucide-react';
 import { WELCOME_ID, allTours } from './registry';
 import { startTourWhenPageShows, useTour } from './tourStore';
 import { resolveTap, useTouchScreen } from './tapText';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 /** iOS-style on/off switch with a 44px hit area (`.tap`). */
 function Switch({
@@ -124,53 +125,61 @@ export default function HelpPage() {
         </div>
       </section>
 
-      <h2 className="mb-4 text-lg font-semibold text-ink/90">Page by page</h2>
-      {pageTours.length === 0 ? (
-        <p className="card p-5 text-sm text-ink/70">Page tours will be listed here.</p>
-      ) : (
-        <div className="space-y-4">
-          {pageTours.map((tour) => (
-            <section key={tour.id} aria-labelledby={`help-${tour.id}`} className="card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <h3 id={`help-${tour.id}`} className="text-base font-semibold text-ink/90">
-                    {tour.title}
-                  </h3>
-                  <p className="text-sm text-ink/70">{tour.summary}</p>
-                </div>
-                {tour.route ? (
-                  <button type="button" className="btn-secondary" onClick={() => showMe(tour.id, tour.route!)}>
-                    <Play className="h-4 w-4" aria-hidden />
-                    Show me
-                    <span className="sr-only"> the {tour.title} tour</span>
-                  </button>
-                ) : (
-                  <p className="text-sm text-ink/70">{tour.howToOpen ?? 'This tour starts the first time you open that page.'}</p>
-                )}
-              </div>
-              <ol className="mt-4 list-decimal space-y-3 pl-5 text-subhead leading-relaxed text-ink/80 marker:text-sm marker:text-ink/70">
-                {tour.steps.map((s) => (
-                  <li key={s.id} className="pl-1">
-                    <span className="font-semibold text-ink/90">
-                      {s.title}
-                      {/[.!?]$/.test(s.title) ? '' : '.'}
-                    </span>{' '}
-                    {resolveTap(s.body, touch)}
-                    {s.tip && (
-                      <span className="mt-1 flex items-start gap-2 text-sm text-ink/80">
-                        <Lightbulb className="mt-px h-4 w-4 shrink-0 text-brand-600" aria-hidden />
-                        <span>
-                          <span className="font-semibold">Tip:</span> {resolveTap(s.tip, touch)}
-                        </span>
-                      </span>
+      <Collapsible>
+        <h2 className="mb-4 text-lg font-semibold text-ink/90">
+          <CollapseToggle>Page by page</CollapseToggle>
+        </h2>
+        <CollapseBody>
+          {pageTours.length === 0 ? (
+            <p className="card p-5 text-sm text-ink/70">Page tours will be listed here.</p>
+          ) : (
+            <div className="space-y-4">
+              {pageTours.map((tour) => (
+                <Collapsible as="section" key={tour.id} aria-labelledby={`help-${tour.id}`} className="card p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 id={`help-${tour.id}`} className="text-base font-semibold text-ink/90">
+                        <CollapseToggle>{tour.title}</CollapseToggle>
+                      </h3>
+                      <p className="text-sm text-ink/70">{tour.summary}</p>
+                    </div>
+                    {tour.route ? (
+                      <button type="button" className="btn-secondary" onClick={() => showMe(tour.id, tour.route!)}>
+                        <Play className="h-4 w-4" aria-hidden />
+                        Show me
+                        <span className="sr-only"> the {tour.title} tour</span>
+                      </button>
+                    ) : (
+                      <p className="text-sm text-ink/70">{tour.howToOpen ?? 'This tour starts the first time you open that page.'}</p>
                     )}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))}
-        </div>
-      )}
+                  </div>
+                  <CollapseBody>
+                    <ol className="mt-4 list-decimal space-y-3 pl-5 text-subhead leading-relaxed text-ink/80 marker:text-sm marker:text-ink/70">
+                      {tour.steps.map((s) => (
+                        <li key={s.id} className="pl-1">
+                          <span className="font-semibold text-ink/90">
+                            {s.title}
+                            {/[.!?]$/.test(s.title) ? '' : '.'}
+                          </span>{' '}
+                          {resolveTap(s.body, touch)}
+                          {s.tip && (
+                            <span className="mt-1 flex items-start gap-2 text-sm text-ink/80">
+                              <Lightbulb className="mt-px h-4 w-4 shrink-0 text-brand-600" aria-hidden />
+                              <span>
+                                <span className="font-semibold">Tip:</span> {resolveTap(s.tip, touch)}
+                              </span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </CollapseBody>
+                </Collapsible>
+              ))}
+            </div>
+          )}
+        </CollapseBody>
+      </Collapsible>
     </div>
   );
 }

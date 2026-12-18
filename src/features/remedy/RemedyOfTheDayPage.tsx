@@ -22,6 +22,7 @@ import { useRemedyPad } from '../notepad/notepadStore';
 import { isRepertoryKey, remedyKeyForBookRemedy, remedyKeyForCurated } from '../notepad/remedyKey';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import {
   DAILY_BOOK,
   dateOfDay,
@@ -137,72 +138,74 @@ export default function RemedyOfTheDayPage() {
       {book && remedy && pick && key && (
         <>
           {/* the remedy, its lede and what to do next */}
-          <section className="card mb-5 p-5" aria-labelledby="rotd-name">
+          <Collapsible as="section" className="card mb-5 p-5" aria-labelledby="rotd-name">
             <h2 id="rotd-name" className="font-serif text-3xl font-bold leading-tight text-ink/90">
-              {canonicalName(remedy.name)}
+              <CollapseToggle>{canonicalName(remedy.name)}</CollapseToggle>
             </h2>
             {common && <p className="mt-1 text-sm italic text-ink/70">{common}</p>}
-            {short ? (
-              // a few lines in Boericke: show them all instead of a quote
-              <div className="mt-4 space-y-3 font-serif text-subhead leading-relaxed text-ink/80">
-                {chapterParagraphs.map((p, i) => (
-                  <p key={i}>
-                    {runInSegments(p).map((seg, j) =>
-                      seg.label ? (
-                        <strong key={j} className="font-semibold text-ink/90">
-                          {seg.label}{' '}
-                        </strong>
-                      ) : (
-                        <span key={j}>{seg.text}</span>
-                      ),
-                    )}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-4 font-serif text-lg italic leading-relaxed text-ink/90">“{openingLede(remedy, 260)}”</p>
-            )}
-            <p className="mt-2 text-xs text-ink/70">From Boericke, Pocket Manual of Homœopathic Materia Medica</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Link
-                to={`/books/${DAILY_BOOK}/${remedy.slug}?view=full`}
-                data-tour="remedy-of-the-day-read"
-                className="btn-primary"
-              >
-                <BookOpenText className="h-4 w-4" aria-hidden /> Read in Boericke
-              </Link>
-              <Link
-                to={chapterHref(DAILY_BOOK, remedy.slug)}
-                data-tour="remedy-of-the-day-notes"
-                className="btn-secondary"
-              >
-                <StickyNote className="h-4 w-4" aria-hidden />
-                {notes.length ? `Notes (${notes.length})` : 'Add a note'}
-              </Link>
-              {/* plain wrapper: CompareButton takes no extra props, the tour needs a target */}
-              <div data-tour="remedy-of-the-day-compare">
-                <CompareButton book={DAILY_BOOK} slug={remedy.slug} name={remedy.name} />
-              </div>
-              {isRepertoryKey(key) && (
-                <Link
-                  to={`/remedy/${encodeURIComponent(key)}`}
-                  data-tour="remedy-of-the-day-profile"
-                  className="btn-ghost"
-                >
-                  Repertory profile
-                </Link>
+            <CollapseBody>
+              {short ? (
+                // a few lines in Boericke: show them all instead of a quote
+                <div className="mt-4 space-y-3 font-serif text-subhead leading-relaxed text-ink/80">
+                  {chapterParagraphs.map((p, i) => (
+                    <p key={i}>
+                      {runInSegments(p).map((seg, j) =>
+                        seg.label ? (
+                          <strong key={j} className="font-semibold text-ink/90">
+                            {seg.label}{' '}
+                          </strong>
+                        ) : (
+                          <span key={j}>{seg.text}</span>
+                        ),
+                      )}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 font-serif text-lg italic leading-relaxed text-ink/90">“{openingLede(remedy, 260)}”</p>
               )}
-              {curated && (
+              <p className="mt-2 text-xs text-ink/70">From Boericke, Pocket Manual of Homœopathic Materia Medica</p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link
-                  to={`/materia-medica/${curated.id}`}
-                  data-tour="remedy-of-the-day-study-card"
-                  className="btn-ghost"
+                  to={`/books/${DAILY_BOOK}/${remedy.slug}?view=full`}
+                  data-tour="remedy-of-the-day-read"
+                  className="btn-primary"
                 >
-                  <FlaskConical className="h-4 w-4" aria-hidden /> Study card
+                  <BookOpenText className="h-4 w-4" aria-hidden /> Read in Boericke
                 </Link>
-              )}
-            </div>
-          </section>
+                <Link
+                  to={chapterHref(DAILY_BOOK, remedy.slug)}
+                  data-tour="remedy-of-the-day-notes"
+                  className="btn-secondary"
+                >
+                  <StickyNote className="h-4 w-4" aria-hidden />
+                  {notes.length ? `Notes (${notes.length})` : 'Add a note'}
+                </Link>
+                {/* plain wrapper: CompareButton takes no extra props, the tour needs a target */}
+                <div data-tour="remedy-of-the-day-compare">
+                  <CompareButton book={DAILY_BOOK} slug={remedy.slug} name={remedy.name} />
+                </div>
+                {isRepertoryKey(key) && (
+                  <Link
+                    to={`/remedy/${encodeURIComponent(key)}`}
+                    data-tour="remedy-of-the-day-profile"
+                    className="btn-ghost"
+                  >
+                    Repertory profile
+                  </Link>
+                )}
+                {curated && (
+                  <Link
+                    to={`/materia-medica/${curated.id}`}
+                    data-tour="remedy-of-the-day-study-card"
+                    className="btn-ghost"
+                  >
+                    <FlaskConical className="h-4 w-4" aria-hidden /> Study card
+                  </Link>
+                )}
+              </div>
+            </CollapseBody>
+          </Collapsible>
 
           {!short && (
             <DrugPictureView

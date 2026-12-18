@@ -20,6 +20,7 @@ import { DISCLAIMER } from '../../components/ClinicalDisclaimer';
 import { useDisclaimerAck } from './disclaimerStore';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 /** Shorten a keynote for a chip at a word boundary, never mid-word. */
 function chipText(k: string, max = 42) {
@@ -173,25 +174,29 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick actions */}
-      <section className="mt-6">
-        <h2 className="mb-2 text-sm font-semibold text-slate-700">Quick actions</h2>
-        <div data-tour="dashboard-quick-actions" className="grid gap-3 sm:grid-cols-2">
-          <Link to="/search" className="card flex items-center gap-3 p-4 pressable">
-            <Search className="h-5 w-5 text-brand-600" aria-hidden />
-            <div>
-              <div className="text-sm font-medium text-slate-800">Search</div>
-              <div className="text-xs text-ink/70">A remedy, symptom or rubric</div>
-            </div>
-          </Link>
-          <Link to="/analysis" className="card flex items-center gap-3 p-4 pressable">
-            <Activity className="h-5 w-5 text-brand-600" aria-hidden />
-            <div>
-              <div className="text-sm font-medium text-slate-800">Work up a case</div>
-              <div className="text-xs text-ink/70">Rubrics → best-matching remedies</div>
-            </div>
-          </Link>
-        </div>
-      </section>
+      <Collapsible as="section" className="mt-6">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+          <CollapseToggle>Quick actions</CollapseToggle>
+        </h2>
+        <CollapseBody>
+          <div data-tour="dashboard-quick-actions" className="grid gap-3 sm:grid-cols-2">
+            <Link to="/search" className="card flex items-center gap-3 p-4 pressable">
+              <Search className="h-5 w-5 text-brand-600" aria-hidden />
+              <div>
+                <div className="text-sm font-medium text-slate-800">Search</div>
+                <div className="text-xs text-ink/70">A remedy, symptom or rubric</div>
+              </div>
+            </Link>
+            <Link to="/analysis" className="card flex items-center gap-3 p-4 pressable">
+              <Activity className="h-5 w-5 text-brand-600" aria-hidden />
+              <div>
+                <div className="text-sm font-medium text-slate-800">Work up a case</div>
+                <div className="text-xs text-ink/70">Rubrics → best-matching remedies</div>
+              </div>
+            </Link>
+          </div>
+        </CollapseBody>
+      </Collapsible>
     </div>
   );
 }

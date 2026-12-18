@@ -8,6 +8,7 @@ import { placeLabel } from './places';
 import { NOTE_FIELD, ScribbleHint, drafts, useAnnounce } from './notepadUi';
 import { TONES, colorOf } from './noteColors';
 import { NoteColorPicker } from './NoteColorPicker';
+import { MentionText } from '../remedy/RemedyMentions';
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -143,7 +144,9 @@ export const NoteCard = forwardRef<
       }`}
     >
       {draft === null ? (
-        <p className="whitespace-pre-wrap break-words text-subhead text-ink/90">{note.body}</p>
+        <p className="whitespace-pre-wrap break-words text-subhead text-ink/90">
+          <MentionText text={note.body} />
+        </p>
       ) : (
         <div>
           <label htmlFor={editId} className="sr-only">

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookText, FlaskConical, Loader2, NotebookPen, SearchX } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import MyRemedyNotes from '../notes/MyRemedyNotes';
 import { RemedyNotepad } from '../notepad/RemedyNotepad';
@@ -152,127 +153,135 @@ export default function RemedyProfilePage() {
 
       {tab === 'notes' ? (
         <>
-          <section className="card p-5" aria-labelledby="notepad-heading">
+          <Collapsible as="section" className="card p-5" aria-labelledby="notepad-heading">
             <h2 id="notepad-heading" className="mb-3 text-lg font-semibold text-ink/90">
-              Notepad
+              <CollapseToggle>Notepad</CollapseToggle>
             </h2>
-            <RemedyNotepad remedyKey={name} remedyName={display} focusId={focusNote} />
-          </section>
-          <section data-tour="remedy-profile-common-room" className="card p-5" aria-labelledby="common-room-heading">
+            <CollapseBody>
+              <RemedyNotepad remedyKey={name} remedyName={display} focusId={focusNote} />
+            </CollapseBody>
+          </Collapsible>
+          <Collapsible as="section" data-tour="remedy-profile-common-room" className="card p-5" aria-labelledby="common-room-heading">
             <h2 id="common-room-heading" className="mb-3 text-lg font-semibold text-ink/90">
-              From Common Room
+              <CollapseToggle>From Common Room</CollapseToggle>
             </h2>
-            <MyRemedyNotes remedy={name} abbr={abbr} />
-          </section>
+            <CollapseBody>
+              <MyRemedyNotes remedy={name} abbr={abbr} />
+            </CollapseBody>
+          </Collapsible>
         </>
       ) : (
-      <section className="card p-5">
+      <Collapsible as="section" className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Repertory</h2>
+          <h2 className="text-lg font-semibold"><CollapseToggle>Repertory</CollapseToggle></h2>
           <p className="text-sm text-ink/70">
             {rows.length.toLocaleString()} rubrics in {rep?.title ?? 'the repertory'}
           </p>
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center gap-2 py-10 text-ink/70">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading the repertory…
-          </div>
-        ) : error ? (
-          <p className="py-6 text-sm text-red-600">Could not load the repertory. Check your connection and reload.</p>
-        ) : (
-          <>
-            <div data-tour="remedy-profile-filters" className="mt-3 flex flex-wrap gap-2">
-              <input
-                className="input min-w-0 flex-1"
-                placeholder="Filter rubrics…"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setShown(PAGE);
-                }}
-                aria-label="Filter rubrics"
-              />
-              <select
-                className="rounded-lg border px-3 text-sm"
-                value={chapter}
-                onChange={(e) => {
-                  setChapter(e.target.value);
-                  setShown(PAGE);
-                }}
-                aria-label="Chapter"
-              >
-                <option value="all">All chapters</option>
-                {chapters.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <SegmentedControl
-                ariaLabel="Minimum grade"
-                value={minGrade}
-                onChange={(g) => {
-                  setMinGrade(g);
-                  setShown(PAGE);
-                }}
-                options={([1, 2, 3] as Grade[]).map((g) => ({
-                  value: g,
-                  label: g === 1 ? 'All grades' : `Grade ${g}+`,
-                }))}
-              />
+        <CollapseBody>
+          {isLoading ? (
+            <div className="flex items-center gap-2 py-10 text-ink/70">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading the repertory…
             </div>
-            <p className="mt-2 text-xs text-ink/70">
-              <span className="text-grade-3 font-semibold uppercase">bold capitals</span> grade 3–4 ·{' '}
-              <span className="text-grade-2 font-medium italic">italic</span> grade 2 · <span className="text-grade-1">plain</span> grade 1
-            </p>
-
-            {grouped.length === 0 ? (
-              <EmptyState
-                icon={SearchX}
-                title="No matching rubrics"
-                description="Nothing in this remedy’s repertory matches the current filter, chapter and grade."
-                action={
-                  <button
-                    className="btn-secondary"
-                    onClick={() => {
-                      setQuery('');
-                      setChapter('all');
-                      setMinGrade(1);
-                      setShown(PAGE);
-                    }}
-                  >
-                    Clear filters
-                  </button>
-                }
-              />
-            ) : (
-              <div className="mt-4 space-y-5">
-                {grouped.map(([ch, list], gi) => (
-                  <div key={ch}>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">{ch}</h3>
-                    <ul className="divide-y divide-slate-100">
-                      {list.map((r, ri) => (
-                        <li
-                          key={r.id}
-                          data-tour={gi === 0 && ri === 0 ? 'remedy-profile-rubric' : undefined}
-                          className="flex items-baseline justify-between gap-3 py-2 text-sm"
-                        >
-                          <span className={GRADE_CLASS[r.grade]}>{r.rubric.slice(ch.length).replace(/^,\s*/, '') || ch}</span>
-                          <span className="shrink-0 text-xs text-ink/70">{r.others.toLocaleString()} remedies</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-                {filtered.length > shown && (
-                  <button className="btn-ghost" onClick={() => setShown(shown + PAGE)}>
-                    Show more ({(filtered.length - shown).toLocaleString()} left)
-                  </button>
-                )}
+          ) : error ? (
+            <p className="py-6 text-sm text-red-600">Could not load the repertory. Check your connection and reload.</p>
+          ) : (
+            <>
+              <div data-tour="remedy-profile-filters" className="mt-3 flex flex-wrap gap-2">
+                <input
+                  className="input min-w-0 flex-1"
+                  placeholder="Filter rubrics…"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShown(PAGE);
+                  }}
+                  aria-label="Filter rubrics"
+                />
+                <select
+                  className="rounded-lg border px-3 text-sm"
+                  value={chapter}
+                  onChange={(e) => {
+                    setChapter(e.target.value);
+                    setShown(PAGE);
+                  }}
+                  aria-label="Chapter"
+                >
+                  <option value="all">All chapters</option>
+                  {chapters.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <SegmentedControl
+                  ariaLabel="Minimum grade"
+                  value={minGrade}
+                  onChange={(g) => {
+                    setMinGrade(g);
+                    setShown(PAGE);
+                  }}
+                  options={([1, 2, 3] as Grade[]).map((g) => ({
+                    value: g,
+                    label: g === 1 ? 'All grades' : `Grade ${g}+`,
+                  }))}
+                />
               </div>
-            )}
-          </>
-        )}
-      </section>
+              <p className="mt-2 text-xs text-ink/70">
+                <span className="text-grade-3 font-semibold uppercase">bold capitals</span> grade 3–4 ·{' '}
+                <span className="text-grade-2 font-medium italic">italic</span> grade 2 · <span className="text-grade-1">plain</span> grade 1
+              </p>
+
+              {grouped.length === 0 ? (
+                <EmptyState
+                  icon={SearchX}
+                  title="No matching rubrics"
+                  description="Nothing in this remedy’s repertory matches the current filter, chapter and grade."
+                  action={
+                    <button
+                      className="btn-secondary"
+                      onClick={() => {
+                        setQuery('');
+                        setChapter('all');
+                        setMinGrade(1);
+                        setShown(PAGE);
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  }
+                />
+              ) : (
+                <div className="mt-4 space-y-5">
+                  {grouped.map(([ch, list], gi) => (
+                    <Collapsible key={ch}>
+                      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70"><CollapseToggle>{ch}</CollapseToggle></h3>
+                      <CollapseBody>
+                        <ul className="divide-y divide-slate-100">
+                          {list.map((r, ri) => (
+                            <li
+                              key={r.id}
+                              data-tour={gi === 0 && ri === 0 ? 'remedy-profile-rubric' : undefined}
+                              className="flex items-baseline justify-between gap-3 py-2 text-sm"
+                            >
+                              <span className={GRADE_CLASS[r.grade]}>{r.rubric.slice(ch.length).replace(/^,\s*/, '') || ch}</span>
+                              <span className="shrink-0 text-xs text-ink/70">{r.others.toLocaleString()} remedies</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CollapseBody>
+                    </Collapsible>
+                  ))}
+                  {filtered.length > shown && (
+                    <button className="btn-ghost" onClick={() => setShown(shown + PAGE)}>
+                      Show more ({(filtered.length - shown).toLocaleString()} left)
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </CollapseBody>
+      </Collapsible>
       )}
     </div>
   );

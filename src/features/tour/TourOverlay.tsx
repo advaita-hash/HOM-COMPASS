@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { Lightbulb, X } from 'lucide-react';
 import { useShell } from '../../lib/shell';
+import { reveal } from '../../components/ui/reveal';
 import { WELCOME_ID, getTour } from './registry';
 import { type ActiveTour, useTour } from './tourStore';
 import { resolveTap, useTouchScreen } from './tapText';
@@ -11,6 +12,7 @@ import {
   type Box,
   type Insets,
   findVisible,
+  inFold,
   isFixed,
   isVisible,
   measureHole,
@@ -213,10 +215,11 @@ function arrowStyle(p: Placed, cw: number, ch: number): CSSProperties | undefine
 /**
  * A step can show if it has no target, is centred when missing, has a visible
  * target, or its target is in the phone menu, which the step opens itself
- * (the closed drawer hides its links, so they aren't visible yet).
+ * (the closed drawer hides its links, so they aren't visible yet), or its
+ * target is in a folded section, which the step unfolds.
  */
 const canShow = (s: Tour['steps'][number]) =>
-  !s.target || s.ifMissing === 'center' || (s.menu === 'open' && window.innerWidth < LG) || !!findVisible(s.target);
+  !s.target || s.ifMissing === 'center' || (s.menu === 'open' && window.innerWidth < LG) || !!findVisible(s.target) || inFold(s.target);
 
 /**
  * Which steps can show now: no target, shown centred when missing, or a
@@ -445,6 +448,10 @@ function TourLayer({ active, tour }: { active: ActiveTour; tour: Tour }) {
       }
       if (token.cancelled) return;
 
+      // a target in a folded section has no box, so unfold it before looking for a visible one
+      if (step.target)
+        await Promise.all([...document.querySelectorAll(`[data-tour="${CSS.escape(step.target)}"]`)].map(reveal));
+      if (token.cancelled) return;
       const el = step.target ? await waitForTarget(step.target, token, waitMs) : null;
       if (token.cancelled) return;
       if (step.target && centred) {

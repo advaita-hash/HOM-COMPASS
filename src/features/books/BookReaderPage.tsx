@@ -2,6 +2,10 @@ import { Fragment, type ReactNode, type RefObject, useCallback, useEffect, useMe
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, GraduationCap, List, Loader2, NotebookPen, Search, StickyNote } from 'lucide-react';
 import { getBookMeta, useBook } from './booksIndex';
+import { findRemedyMentions } from '../../lib/remedyResolve';
+import { RemedyLink } from '../remedy/RemedyMentions';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
+import { reveal, revealAndScroll } from '../../components/ui/reveal';
 import { DrugPictureView, RemedyHeading } from './DrugPictureView';
 import { canonicalName } from '../../lib/remedyName';
 import type { BookRemedy } from './types';
@@ -192,8 +196,16 @@ function PinnedText({
   found?: [number, number];
 }) {
   const ranges = pins?.ranges ?? [];
+  const mentions = useMemo(() => findRemedyMentions(text), [text]);
   const cuts = [
-    ...new Set([0, text.length, labelLen, ...ranges.flatMap((r) => [r.start, r.end]), ...(found ?? [])]),
+    ...new Set([
+      0,
+      text.length,
+      labelLen,
+      ...ranges.flatMap((r) => [r.start, r.end]),
+      ...(found ?? []),
+      ...mentions.flatMap((m) => [m.start, m.end]),
+    ]),
   ]
     .filter((c) => c >= 0 && c <= text.length)
     .sort((a, b) => a - b);
@@ -213,6 +225,8 @@ function PinnedText({
     const [a, b] = [cuts[k], cuts[k + 1]];
     let node: ReactNode = text.slice(a, b);
     if (b <= labelLen) node = <strong className="font-sans font-semibold text-ink/90">{node}</strong>;
+    const named = mentions.find((m) => m.start <= a && m.end >= b);
+    if (named) node = <RemedyLink name={named.name}>{node}</RemedyLink>;
     if (found && a >= found[0] && b <= found[1])
       node = (
         <mark data-find className="rounded-sm bg-amber-200 text-inherit [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
@@ -292,15 +306,17 @@ function RemedyText({
             );
           };
           return (
-            <section key={i} aria-label={heading ?? undefined}>
+            // keyed by chapter too, so a fold doesn't carry over to the next remedy's section at the same place
+            <Collapsible as="section" key={`${remedy.slug}:${i}`} aria-label={heading ?? undefined}>
               {heading && (
                 <h3 className="mb-2 mt-6 font-sans text-xs font-semibold uppercase tracking-wide text-brand-600">
-                  {heading}
+                  <CollapseToggle>{heading}</CollapseToggle>
                   {headPins.length > 0 && (
                     <NoteMarker notes={headPins} active={active} onOpen={onOpenNotes} />
                   )}
                 </h3>
               )}
+              <CollapseBody>
               {items.some((it) => it.bullet) ? (
                 <ul className="space-y-2">
                   {items.map((_, j) => (
@@ -319,7 +335,8 @@ function RemedyText({
                   ))}
                 </div>
               )}
-            </section>
+              </CollapseBody>
+            </Collapsible>
           );
         })}
       </div>
@@ -555,7 +572,7 @@ export default function BookReaderPage() {
   useEffect(() => {
     if (!found || view !== 'full') return;
     const t = window.setTimeout(
-      () => scrollerRef.current?.querySelector('[data-find]')?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
+      () => revealAndScroll(scrollerRef.current?.querySelector('[data-find]'), { block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
       80,
     );
     return () => window.clearTimeout(t);
@@ -616,9 +633,13 @@ export default function BookReaderPage() {
       const marker = scrollerRef.current?.querySelector<HTMLElement>(`button${sel}`);
       const ids = marker?.getAttribute('data-notes')?.split(' ').filter(Boolean);
       if (marker && ids?.length) {
-        marker.focus({ preventScroll: true });
-        setSticky({ ids, id: scrollTo.id, focusText: false, reveal: true });
-      } else scrollerRef.current?.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        const id = scrollTo.id;
+        // its section may be folded away
+        void reveal(marker).then(() => {
+          marker.focus({ preventScroll: true });
+          setSticky({ ids, id, focusText: false, reveal: true });
+        });
+      } else revealAndScroll(scrollerRef.current?.querySelector(sel), { block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       setScrollTo(null);
     }, 80);
     return () => window.clearTimeout(t);

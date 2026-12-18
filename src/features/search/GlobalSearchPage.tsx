@@ -13,6 +13,7 @@ import { placeLabel } from '../notepad/places';
 import { toneOf } from '../notepad/noteColors';
 import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 const has = (text: string, find: Finder) => find(text) !== null;
 
@@ -160,41 +161,45 @@ export default function GlobalSearchPage() {
       )}
 
       {active && noteHits.total > 0 && (
-        <section id="sr-notes" className="mb-6 scroll-mt-4">
+        <Collapsible as="section" id="sr-notes" className="mb-6 scroll-mt-4">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
-            Your notes ({noteHits.total}
-            {noteHits.total > noteHits.shown.length && `, showing ${noteHits.shown.length}`})
+            <CollapseToggle>
+              Your notes ({noteHits.total}
+              {noteHits.total > noteHits.shown.length && `, showing ${noteHits.shown.length}`})
+            </CollapseToggle>
           </h2>
-          <div className="space-y-2">
-            {noteHits.shown.map(({ note, snip, inQuote }, i) => (
-              <Link
-                key={note.id}
-                to={noteHref(note)}
-                data-tour={i === 0 ? 'search-note-result' : undefined}
-                className="card block p-3 pressable"
-              >
-                <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
-                  <StickyNote className={`h-4 w-4 shrink-0 ${toneOf(note).icon}`} aria-hidden />
-                  <span className="min-w-0 truncate">{noteTitle(note)}</span>
+          <CollapseBody>
+            <div className="space-y-2">
+              {noteHits.shown.map(({ note, snip, inQuote }, i) => (
+                <Link
+                  key={note.id}
+                  to={noteHref(note)}
+                  data-tour={i === 0 ? 'search-note-result' : undefined}
+                  className="card block p-3 pressable"
+                >
+                  <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                    <StickyNote className={`h-4 w-4 shrink-0 ${toneOf(note).icon}`} aria-hidden />
+                    <span className="min-w-0 truncate">{noteTitle(note)}</span>
+                    {note.place && (
+                      <span className="shrink-0 text-2xs uppercase tracking-wide text-ink/70">
+                        {bookLabel(note.place.book)}
+                      </span>
+                    )}
+                  </div>
                   {note.place && (
-                    <span className="shrink-0 text-2xs uppercase tracking-wide text-ink/70">
-                      {bookLabel(note.place.book)}
-                    </span>
+                    // the matched quote is shown below, so don't repeat it here
+                    <p className="mt-1 truncate text-xs text-ink/70">
+                      Pinned · {inQuote ? (note.place.section ?? 'Passage') : placeLabel(note.place)}
+                    </p>
                   )}
-                </div>
-                {note.place && (
-                  // the matched quote is shown below, so don't repeat it here
-                  <p className="mt-1 truncate text-xs text-ink/70">
-                    Pinned · {inQuote ? (note.place.section ?? 'Passage') : placeLabel(note.place)}
+                  <p className="mt-1 break-words text-xs text-ink/70">
+                    <Highlight text={snip} find={find} />
                   </p>
-                )}
-                <p className="mt-1 break-words text-xs text-ink/70">
-                  <Highlight text={snip} find={find} />
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
+                </Link>
+              ))}
+            </div>
+          </CollapseBody>
+        </Collapsible>
       )}
 
       {!active && (
@@ -209,84 +214,90 @@ export default function GlobalSearchPage() {
       {active && !loading && (
         <div className="space-y-6">
           {curated.length > 0 && (
-            <section id="sr-mm" className="scroll-mt-4">
+            <Collapsible as="section" id="sr-mm" className="scroll-mt-4">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
-                Materia Medica ({curated.length})
+                <CollapseToggle>Materia Medica ({curated.length})</CollapseToggle>
               </h2>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {curated.map((r, i) => (
-                  <Link
-                    key={r.id}
-                    to={`/materia-medica/${r.id}`}
-                    data-tour={i === 0 ? 'search-remedy-result' : undefined}
-                    className="card p-3 pressable"
-                  >
-                    <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
-                      <FlaskConical className="h-4 w-4 text-brand-500" />
-                      <Highlight text={canonicalName(r.name)} find={find} />
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-ink/70">{r.essence}</p>
-                  </Link>
-                ))}
-              </div>
-            </section>
+              <CollapseBody>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {curated.map((r, i) => (
+                    <Link
+                      key={r.id}
+                      to={`/materia-medica/${r.id}`}
+                      data-tour={i === 0 ? 'search-remedy-result' : undefined}
+                      className="card p-3 pressable"
+                    >
+                      <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                        <FlaskConical className="h-4 w-4 text-brand-500" />
+                        <Highlight text={canonicalName(r.name)} find={find} />
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs text-ink/70">{r.essence}</p>
+                    </Link>
+                  ))}
+                </div>
+              </CollapseBody>
+            </Collapsible>
           )}
 
           {rubricHits.length > 0 && (
-            <section id="sr-rubrics" className="scroll-mt-4">
+            <Collapsible as="section" id="sr-rubrics" className="scroll-mt-4">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
-                Repertory rubrics ({rubricHits.length})
+                <CollapseToggle>Repertory rubrics ({rubricHits.length})</CollapseToggle>
               </h2>
-              <div className="card overflow-hidden">
-                {rubricHits.map((r, i) => (
-                  <Link
-                    key={r.id}
-                    to={`/repertory?q=${encodeURIComponent(r.rubric)}&chapter=${encodeURIComponent(r.chapter)}`}
-                    data-tour={i === 0 ? 'search-rubric-result' : undefined}
-                    className="block min-h-[44px] border-b border-slate-100 px-3 py-2 text-sm last:border-0 hover:bg-slate-50"
-                  >
-                    <span className="text-2xs uppercase tracking-wide text-ink/70">
-                      {r.chapter}
-                    </span>{' '}
-                    <Highlight text={r.rubric} find={find} />
-                    <span className="ml-1 text-xs text-ink/70">
-                      ({r.remedies.length})
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
+              <CollapseBody>
+                <div className="card overflow-hidden">
+                  {rubricHits.map((r, i) => (
+                    <Link
+                      key={r.id}
+                      to={`/repertory?q=${encodeURIComponent(r.rubric)}&chapter=${encodeURIComponent(r.chapter)}`}
+                      data-tour={i === 0 ? 'search-rubric-result' : undefined}
+                      className="block min-h-[44px] border-b border-slate-100 px-3 py-2 text-sm last:border-0 hover:bg-slate-50"
+                    >
+                      <span className="text-2xs uppercase tracking-wide text-ink/70">
+                        {r.chapter}
+                      </span>{' '}
+                      <Highlight text={r.rubric} find={find} />
+                      <span className="ml-1 text-xs text-ink/70">
+                        ({r.remedies.length})
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </CollapseBody>
+            </Collapsible>
           )}
 
-          <section id="sr-books" className="scroll-mt-4">
+          <Collapsible as="section" id="sr-books" className="scroll-mt-4">
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
-              Reference Books ({bookHits.length})
+              <CollapseToggle>Reference Books ({bookHits.length})</CollapseToggle>
             </h2>
-            <div className="space-y-2">
-              {bookHits.slice(0, 30).map((h, i) => (
-                <Link
-                  key={`${h.id}-${h.slug}-${i}`}
-                  to={`/books/${h.id}/${h.slug}`}
-                  data-tour={i === 0 ? 'search-book-result' : undefined}
-                  className="card block p-3 pressable"
-                >
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
-                    <BookText className="h-4 w-4 text-brand-500" />
-                    {canonicalName(h.name)}
-                    <span className="text-2xs uppercase tracking-wide text-ink/70">
-                      {h.book}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-ink/70">
-                    <Highlight text={h.snip} find={find} />
-                  </p>
-                </Link>
-              ))}
-              {bookHits.length === 0 && (
-                <p className="text-sm text-ink/70">No book matches.</p>
-              )}
-            </div>
-          </section>
+            <CollapseBody>
+              <div className="space-y-2">
+                {bookHits.slice(0, 30).map((h, i) => (
+                  <Link
+                    key={`${h.id}-${h.slug}-${i}`}
+                    to={`/books/${h.id}/${h.slug}`}
+                    data-tour={i === 0 ? 'search-book-result' : undefined}
+                    className="card block p-3 pressable"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                      <BookText className="h-4 w-4 text-brand-500" />
+                      {canonicalName(h.name)}
+                      <span className="text-2xs uppercase tracking-wide text-ink/70">
+                        {h.book}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink/70">
+                      <Highlight text={h.snip} find={find} />
+                    </p>
+                  </Link>
+                ))}
+                {bookHits.length === 0 && (
+                  <p className="text-sm text-ink/70">No book matches.</p>
+                )}
+              </div>
+            </CollapseBody>
+          </Collapsible>
         </div>
       )}
     </div>

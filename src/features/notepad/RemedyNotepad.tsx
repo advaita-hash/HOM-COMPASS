@@ -9,6 +9,8 @@ import { type TextBlock, placeFromSection, placesOf, resolvePlace } from './plac
 import { Announcer } from './notepadUi';
 import type { NoteColor } from './noteColors';
 import { prefersReducedMotion } from '../tour/dom';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
+import { reveal } from '../../components/ui/reveal';
 
 /** The book chapter the notepad is open beside (the reader). */
 export interface NotepadChapter {
@@ -39,8 +41,11 @@ export function useScrollToNote(focusId: string | null | undefined) {
     if (!focusId) return;
     const t = window.setTimeout(() => {
       const el = root.current?.querySelector<HTMLElement>(`[data-note-id="${CSS.escape(focusId)}"]`);
-      el?.focus({ preventScroll: true });
-      el?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      // its list may be folded: unfold it first, or the focus is lost
+      void reveal(el).then(() => {
+        el?.focus({ preventScroll: true });
+        el?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      });
     }, 120);
     return () => window.clearTimeout(t);
   }, [focusId]);
@@ -136,61 +141,69 @@ export function RemedyNotepad({
         )}
 
         {lists.here.length > 0 && (
-          <section aria-label="In this chapter">
-            <ListHeading count={lists.here.length}>In this chapter</ListHeading>
-            <ul className="space-y-2">
-              {lists.here.map((n) => (
-                <NoteCard
-                  key={n.id}
-                  note={n}
-                  highlighted={n.id === focusId}
-                  showInText={{ onClick: () => chapter!.onShowInText(n) }}
-                />
-              ))}
-            </ul>
-          </section>
+          <Collapsible as="section" aria-label="In this chapter">
+            <ListHeading count={lists.here.length}><CollapseToggle>In this chapter</CollapseToggle></ListHeading>
+            <CollapseBody>
+              <ul className="space-y-2">
+                {lists.here.map((n) => (
+                  <NoteCard
+                    key={n.id}
+                    note={n}
+                    highlighted={n.id === focusId}
+                    showInText={{ onClick: () => chapter!.onShowInText(n) }}
+                  />
+                ))}
+              </ul>
+            </CollapseBody>
+          </Collapsible>
         )}
 
         {lists.general.length > 0 && (
-          <section aria-label="General">
-            <ListHeading count={lists.general.length}>General</ListHeading>
-            <ul className="space-y-2">
-              {lists.general.map((n) => (
-                <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
-              ))}
-            </ul>
-          </section>
+          <Collapsible as="section" aria-label="General">
+            <ListHeading count={lists.general.length}><CollapseToggle>General</CollapseToggle></ListHeading>
+            <CollapseBody>
+              <ul className="space-y-2">
+                {lists.general.map((n) => (
+                  <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
+                ))}
+              </ul>
+            </CollapseBody>
+          </Collapsible>
         )}
 
         {lists.elsewhere.length > 0 && (
-          <section aria-label={chapter ? 'In other chapters' : 'In books'}>
-            <ListHeading count={lists.elsewhere.length}>{chapter ? 'In other chapters' : 'In books'}</ListHeading>
-            <ul className="space-y-2">
-              {lists.elsewhere.map((n) => (
-                <NoteCard
-                  key={n.id}
-                  note={n}
-                  source={bookLabel(n.place!.book)}
-                  highlighted={n.id === focusId}
-                  showInText={{ to: noteHref(n) }}
-                />
-              ))}
-            </ul>
-          </section>
+          <Collapsible as="section" aria-label={chapter ? 'In other chapters' : 'In books'}>
+            <ListHeading count={lists.elsewhere.length}><CollapseToggle>{chapter ? 'In other chapters' : 'In books'}</CollapseToggle></ListHeading>
+            <CollapseBody>
+              <ul className="space-y-2">
+                {lists.elsewhere.map((n) => (
+                  <NoteCard
+                    key={n.id}
+                    note={n}
+                    source={bookLabel(n.place!.book)}
+                    highlighted={n.id === focusId}
+                    showInText={{ to: noteHref(n) }}
+                  />
+                ))}
+              </ul>
+            </CollapseBody>
+          </Collapsible>
         )}
 
         {lists.lost.length > 0 && (
-          <section aria-label="Place not found">
-            <ListHeading count={lists.lost.length}>Place not found</ListHeading>
-            <p className="mb-2 text-xs text-ink/70">
-              The text these notes were pinned to has changed. The notes are kept with the words they were pinned to.
-            </p>
-            <ul className="space-y-2">
-              {lists.lost.map((n) => (
-                <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
-              ))}
-            </ul>
-          </section>
+          <Collapsible as="section" aria-label="Place not found">
+            <ListHeading count={lists.lost.length}><CollapseToggle>Place not found</CollapseToggle></ListHeading>
+            <CollapseBody>
+              <p className="mb-2 text-xs text-ink/70">
+                The text these notes were pinned to has changed. The notes are kept with the words they were pinned to.
+              </p>
+              <ul className="space-y-2">
+                {lists.lost.map((n) => (
+                  <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
+                ))}
+              </ul>
+            </CollapseBody>
+          </Collapsible>
         )}
       </Announcer>
     </div>

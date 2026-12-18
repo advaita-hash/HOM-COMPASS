@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { Remedy } from '../../data/remedies';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 function Section({
   icon: Icon,
@@ -24,22 +25,24 @@ function Section({
   dot?: string;
 }) {
   return (
-    <div className="card p-4">
+    <Collapsible className="card p-4">
       <div className="mb-3 flex items-center gap-2">
         <Icon className={`h-4 w-4 ${accent}`} />
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink/70">
-          {title}
+          <CollapseToggle>{title}</CollapseToggle>
         </h3>
       </div>
-      <ul className="space-y-2">
-        {items.map((item, i) => (
-          <li key={i} className="flex gap-2 text-sm text-slate-700">
-            <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <CollapseBody>
+        <ul className="space-y-2">
+          {items.map((item, i) => (
+            <li key={i} className="flex gap-2 text-sm text-slate-700">
+              <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </CollapseBody>
+    </Collapsible>
   );
 }
 
@@ -67,22 +70,24 @@ export function RemedyDetail({ remedy }: { remedy: Remedy }) {
       </div>
 
       {/* Keynotes — highlighted */}
-      <div data-tour="materia-medica-keynotes" className="card border-brand-200 bg-brand-50/50 p-5">
+      <Collapsible data-tour="materia-medica-keynotes" className="card border-brand-200 bg-brand-50/50 p-5">
         <div className="mb-3 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-brand-700" />
           <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-800">
-            Keynotes
+            <CollapseToggle>Keynotes</CollapseToggle>
           </h2>
         </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {remedy.keynotes.map((k, i) => (
-            <li key={i} className="flex gap-2 text-sm text-slate-800">
-              <Sparkles className="mt-1 h-4 w-4 shrink-0 text-brand-500" />
-              <span>{k}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+        <CollapseBody>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {remedy.keynotes.map((k, i) => (
+              <li key={i} className="flex gap-2 text-sm text-slate-800">
+                <Sparkles className="mt-1 h-4 w-4 shrink-0 text-brand-500" />
+                <span>{k}</span>
+              </li>
+            ))}
+          </ul>
+        </CollapseBody>
+      </Collapsible>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Section icon={Brain} title="Mind & Emotions" items={remedy.mind} accent="text-grade-3" dot="bg-grade-3" />

@@ -17,6 +17,7 @@ import { usePageTour } from '../tour/usePageTour';
 import { TourButton } from '../tour/TourButton';
 import { useTour } from '../tour/tourStore';
 import { getTour } from '../tour/registry';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 /** Phone/tablet tabs so each part of the case fits one screen (desktop shows
  *  everything in two columns, unchanged). */
@@ -255,56 +256,58 @@ export default function RepertorizationPage() {
           <div className="hidden text-xs font-semibold uppercase tracking-wide text-ink/70 lg:block">
             Patient &amp; symptoms
           </div>
-          <div data-tour="cases-patient" className={`card p-4 ${panel('patient')}`}>
+          <Collapsible data-tour="cases-patient" className={`card p-4 ${panel('patient')}`}>
             <h2 id="case-patient-heading" className="mb-2 text-sm font-semibold text-slate-700">
-              Patient
+              <CollapseToggle>Patient</CollapseToggle>
             </h2>
-            <select
-              aria-labelledby="case-patient-heading"
-              value={patientId}
-              onChange={(e) => setPatientId(e.target.value)}
-              className="mb-2 w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm"
-            >
-              <option value="">New patient…</option>
-              {patients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                  {p.age ? `, ${p.age}` : ''}
-                </option>
-              ))}
-            </select>
-            {patientId === '' && (
-              <div className="flex flex-wrap gap-2">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Name"
-                  aria-label="Patient name"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
-                />
-                <input
-                  value={age}
-                  onChange={(e) => setAge(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Age"
-                  aria-label="Age"
-                  inputMode="numeric"
-                  className="w-16 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
-                />
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  aria-label="Gender"
-                  className="w-24 rounded-lg border border-slate-200 bg-surface px-2 py-2 text-sm"
-                >
-                  <option value="">Gender</option>
-                  <option>Female</option>
-                  <option>Male</option>
-                  <option>Other</option>
-                </select>
-              </div>
-            )}
-          </div>
+            <CollapseBody>
+              <select
+                aria-labelledby="case-patient-heading"
+                value={patientId}
+                onChange={(e) => setPatientId(e.target.value)}
+                className="mb-2 w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm"
+              >
+                <option value="">New patient…</option>
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.age ? `, ${p.age}` : ''}
+                  </option>
+                ))}
+              </select>
+              {patientId === '' && (
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Name"
+                    aria-label="Patient name"
+                    autoComplete="off"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
+                  />
+                  <input
+                    value={age}
+                    onChange={(e) => setAge(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Age"
+                    aria-label="Age"
+                    inputMode="numeric"
+                    className="w-16 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
+                  />
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                    aria-label="Gender"
+                    className="w-24 rounded-lg border border-slate-200 bg-surface px-2 py-2 text-sm"
+                  >
+                    <option value="">Gender</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              )}
+            </CollapseBody>
+          </Collapsible>
 
           <div className={`space-y-4 ${panel('symptoms')}`}>
           <CausativeFactor key={caseKey} rep={rep} />

@@ -12,6 +12,8 @@ import { COMMON_ROOM_URL, PREMIUM_ON_SALE } from '../../lib/commonRoom';
 import { FREE_PREMIUM_LAST_DAY, freePremiumNow } from '../../lib/freePremium';
 import { useCommonRoomProfile, useCommonRoomSession } from '../notes/useCommonRoom';
 import CommonRoomSignIn from '../notes/CommonRoomSignIn';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
+import { revealAndScroll } from '../../components/ui/reveal';
 
 interface SourceDoc {
   book: string;
@@ -56,6 +58,8 @@ export default function AskPage() {
   const left = useAsk((s) => freeLeft(s, limit));
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
+  // each question gets a fresh answer section, so a fold on the last answer doesn't hide the next
+  const [run, setRun] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState(false);
@@ -72,6 +76,7 @@ export default function AskPage() {
     const ac = new AbortController();
     abortRef.current = ac;
     setAsked(q.trim());
+    setRun((n) => n + 1);
     setBusy(true);
     setError(null);
     setRefused(false);
@@ -267,56 +272,62 @@ export default function AskPage() {
       )}
 
       {asked && (busy || markdown || docs.length > 0) && (
-        <section aria-labelledby="ask-answer" aria-busy={busy} className="card p-5">
+        <Collapsible key={run} as="section" aria-labelledby="ask-answer" aria-busy={busy} className="card p-5">
           <h2 id="ask-answer" className="mb-1 text-lg font-semibold text-ink/90">
-            {asked}
+            <CollapseToggle>{asked}</CollapseToggle>
           </h2>
-          {tier && (
-            <p className="mb-3 text-xs text-ink/70">
-              {tier === 'premium' ? 'Premium answer' : 'Free answer'} from {[...new Set(docs.map((d) => d.label))].join(', ') || 'the books'}
-            </p>
-          )}
-          {!markdown && busy && (
-            <p className="flex items-center gap-2 text-sm text-ink/70">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Reading {docs.length || ''} passages…
-            </p>
-          )}
-          <div className="text-subhead leading-relaxed text-ink/90">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
-              {markdown}
-            </ReactMarkdown>
-          </div>
-          {refused && <p className="mt-3 text-sm text-ink/70">The assistant declined to answer this question.</p>}
-          {uncited && !busy && (
-            <p className="mt-3 text-sm text-ink/70">
-              Text tagged “not from the books” has no source in the books. Check it against the sources below.
-            </p>
-          )}
-
-          {sources.length > 0 && (
-            <div data-tour="ask-sources" className="mt-5 border-t border-ink/10 pt-4">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">Sources</h3>
-              <ol className="space-y-2">
-                {sources.map(({ n, doc, cite }) => (
-                  <li key={n} id={`src-${n}`} className="flex scroll-mt-20 gap-2 text-sm">
-                    <span className="w-6 shrink-0 text-right font-semibold tabular-nums text-brand-700">{n}.</span>
-                    <span className="min-w-0">
-                      <Link
-                        to={`/books/${doc.book}/${doc.slug}?view=full&find=${doc.lines[cite.start] ?? ''}`}
-                        className="tap inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
-                      >
-                        <BookOpenText className="h-4 w-4" aria-hidden />
-                        {doc.label} · {doc.name}
-                      </Link>
-                      <span className="block font-serif text-ink/80">“{cite.text.length > 220 ? `${cite.text.slice(0, 220)}…` : cite.text}”</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+          <CollapseBody>
+            {tier && (
+              <p className="mb-3 text-xs text-ink/70">
+                {tier === 'premium' ? 'Premium answer' : 'Free answer'} from {[...new Set(docs.map((d) => d.label))].join(', ') || 'the books'}
+              </p>
+            )}
+            {!markdown && busy && (
+              <p className="flex items-center gap-2 text-sm text-ink/70">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Reading {docs.length || ''} passages…
+              </p>
+            )}
+            <div className="text-subhead leading-relaxed text-ink/90">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
+                {markdown}
+              </ReactMarkdown>
             </div>
-          )}
-          <p className="mt-4 text-xs text-ink/70">{DISCLAIMER}</p>
-        </section>
+            {refused && <p className="mt-3 text-sm text-ink/70">The assistant declined to answer this question.</p>}
+            {uncited && !busy && (
+              <p className="mt-3 text-sm text-ink/70">
+                Text tagged “not from the books” has no source in the books. Check it against the sources below.
+              </p>
+            )}
+
+            {sources.length > 0 && (
+              <Collapsible data-tour="ask-sources" className="mt-5 border-t border-ink/10 pt-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
+                  <CollapseToggle>Sources</CollapseToggle>
+                </h3>
+                <CollapseBody>
+                  <ol className="space-y-2">
+                    {sources.map(({ n, doc, cite }) => (
+                      <li key={n} id={`src-${n}`} className="flex scroll-mt-20 gap-2 text-sm">
+                        <span className="w-6 shrink-0 text-right font-semibold tabular-nums text-brand-700">{n}.</span>
+                        <span className="min-w-0">
+                          <Link
+                            to={`/books/${doc.book}/${doc.slug}?view=full&find=${doc.lines[cite.start] ?? ''}`}
+                            className="tap inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                          >
+                            <BookOpenText className="h-4 w-4" aria-hidden />
+                            {doc.label} · {doc.name}
+                          </Link>
+                          <span className="block font-serif text-ink/80">“{cite.text.length > 220 ? `${cite.text.slice(0, 220)}…` : cite.text}”</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </CollapseBody>
+              </Collapsible>
+            )}
+            <p className="mt-4 text-xs text-ink/70">{DISCLAIMER}</p>
+          </CollapseBody>
+        </Collapsible>
       )}
     </div>
   );
@@ -330,7 +341,18 @@ const MD = {
         {children}
       </span>
     ) : href?.startsWith('#src-') ? (
-      <a href={href} className="ml-1 align-super text-2xs font-semibold text-brand-700 no-underline hover:underline">
+      <a
+        href={href}
+        onClick={(e) => {
+          // a folded Sources list hides the target, so the hash jump would do nothing
+          const el = document.getElementById(href.slice(1));
+          if (el?.closest('[data-collapsed]')) {
+            e.preventDefault();
+            revealAndScroll(el);
+          }
+        }}
+        className="ml-1 align-super text-2xs font-semibold text-brand-700 no-underline hover:underline"
+      >
         {children}
       </a>
     ) : (

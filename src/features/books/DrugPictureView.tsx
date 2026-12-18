@@ -11,6 +11,8 @@ import {
 import { type DrugPicture, distill } from './drugPicture';
 import { canonicalName } from '../../lib/remedyName';
 import type { BookRemedy } from './types';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
+import { MentionText } from '../remedy/RemedyMentions';
 
 function Section({
   icon: Icon,
@@ -25,22 +27,26 @@ function Section({
 }) {
   if (items.length === 0) return null;
   return (
-    <div className="card p-4">
+    <Collapsible className="card p-4">
       <div className="mb-2 flex items-center gap-2">
         <Icon className={`h-4 w-4 ${accent}`} />
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink/70">
-          {title}
+          <CollapseToggle>{title}</CollapseToggle>
         </h3>
       </div>
-      <ul className="space-y-2">
-        {items.map((s, i) => (
-          <li key={i} className="flex gap-2 text-sm leading-relaxed text-black">
-            <span aria-hidden className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current ${accent}`} />
-            <span>{s}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <CollapseBody>
+        <ul className="space-y-2">
+          {items.map((s, i) => (
+            <li key={i} className="flex gap-2 text-sm leading-relaxed text-black">
+              <span aria-hidden className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current ${accent}`} />
+              <span>
+                <MentionText text={s} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CollapseBody>
+    </Collapsible>
   );
 }
 

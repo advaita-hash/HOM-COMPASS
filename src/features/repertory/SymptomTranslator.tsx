@@ -4,6 +4,7 @@ import type { Repertory, Rubric } from './types';
 import { findRubricsForPhrase, hasCuratedSense } from './rubricFinder';
 import { useWorksheet } from './worksheetStore';
 import { useSemantic, type WordTranslation } from './semantic/useSemantic';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 interface PhraseBlock {
   phrase: string;
@@ -85,97 +86,101 @@ export function SymptomTranslator({
   }
 
   return (
-    <div data-tour="symptom-translator" className="card p-4">
+    <Collapsible data-tour="symptom-translator" className="card p-4">
       <div className="mb-2 flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-brand-600" />
-        <h2 className="text-sm font-semibold text-slate-700">Symptoms → rubrics</h2>
+        <h2 className="text-sm font-semibold text-slate-700">
+          <CollapseToggle>Symptoms → rubrics</CollapseToggle>
+        </h2>
       </div>
-      <p className="mb-2 text-xs text-slate-500">
-        Type symptoms in plain language, one per line — e.g. “anxious about her health”, “worse in
-        warm rooms”, “craves salt”.
-      </p>
+      <CollapseBody>
+        <p className="mb-2 text-xs text-slate-500">
+          Type symptoms in plain language, one per line — e.g. “anxious about her health”, “worse in
+          warm rooms”, “craves salt”.
+        </p>
 
-      <SemanticToggle sem={sem} />
+        <SemanticToggle sem={sem} />
 
-      <textarea
-        value={text}
-        onChange={(e) => onTextChange(e.target.value)}
-        rows={4}
-        placeholder={'e.g. anxious about health\nworse in warm rooms'}
-        aria-label="Symptoms in plain language, one per line"
-        className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
-      />
-      <button
-        onClick={run}
-        disabled={!rep || !text.trim() || busy}
-        data-tour="symptom-translator-find"
-        className="btn-primary mt-2"
-      >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-        Find rubrics
-      </button>
+        <textarea
+          value={text}
+          onChange={(e) => onTextChange(e.target.value)}
+          rows={4}
+          placeholder={'e.g. anxious about health\nworse in warm rooms'}
+          aria-label="Symptoms in plain language, one per line"
+          className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none"
+        />
+        <button
+          onClick={run}
+          disabled={!rep || !text.trim() || busy}
+          data-tour="symptom-translator-find"
+          className="btn-primary mt-2"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          Find rubrics
+        </button>
 
-      {results.length > 0 && (
-        <div className="mt-4 space-y-4">
-          {results.map((r, i) => (
-            <div key={i}>
-              <div className="mb-1 text-xs font-medium text-slate-500">“{r.phrase}”</div>
+        {results.length > 0 && (
+          <div className="mt-4 space-y-4">
+            {results.map((r, i) => (
+              <div key={i}>
+                <div className="mb-1 text-xs font-medium text-slate-500">“{r.phrase}”</div>
 
-              {r.translations.length > 0 && (
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="text-2xs uppercase tracking-wide text-violet-500">
-                    repertory language
-                  </span>
-                  {r.translations.map((t) => (
-                    <span
-                      key={t.word}
-                      className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-2xs text-violet-700"
-                    >
-                      {t.word}
-                      <ArrowRight className="h-3 w-3" />
-                      {t.to.join(', ')}
+                {r.translations.length > 0 && (
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span className="text-2xs uppercase tracking-wide text-violet-500">
+                      repertory language
                     </span>
-                  ))}
-                </div>
-              )}
-
-              {r.matches.length === 0 ? (
-                <p className="text-xs text-slate-400">No rubric match — try different wording.</p>
-              ) : (
-                <div className="space-y-1">
-                  {r.matches.map((m) => {
-                    const on = has(m.rubric.id);
-                    return (
-                      <button
-                        key={m.rubric.id}
-                        onClick={() => add(m.rubric.id)}
-                        disabled={on}
-                        data-tour="symptom-translator-match"
-                        className={`flex w-full items-start gap-2 min-h-[44px] rounded-lg border px-3 py-2 text-left text-sm transition-[background-color,border-color,transform,opacity] duration-300 ease-spring active:scale-[0.96] active:opacity-80 ${
-                          on
-                            ? 'border-brand-200 bg-brand-50 text-brand-700'
-                            : 'border-slate-200 hover:border-brand-400 hover:bg-slate-50'
-                        }`}
+                    {r.translations.map((t) => (
+                      <span
+                        key={t.word}
+                        className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-2xs text-violet-700"
                       >
-                        {on ? (
-                          <Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
-                        ) : (
-                          <Plus className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
-                        )}
-                        <span className="min-w-0 flex-1 break-words">{m.rubric.rubric}</span>
-                        <span className="mt-1 shrink-0 text-2xs uppercase text-slate-400">
-                          {m.rubric.remedies.length}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+                        {t.word}
+                        <ArrowRight className="h-3 w-3" />
+                        {t.to.join(', ')}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {r.matches.length === 0 ? (
+                  <p className="text-xs text-slate-400">No rubric match — try different wording.</p>
+                ) : (
+                  <div className="space-y-1">
+                    {r.matches.map((m) => {
+                      const on = has(m.rubric.id);
+                      return (
+                        <button
+                          key={m.rubric.id}
+                          onClick={() => add(m.rubric.id)}
+                          disabled={on}
+                          data-tour="symptom-translator-match"
+                          className={`flex w-full items-start gap-2 min-h-[44px] rounded-lg border px-3 py-2 text-left text-sm transition-[background-color,border-color,transform,opacity] duration-300 ease-spring active:scale-[0.96] active:opacity-80 ${
+                            on
+                              ? 'border-brand-200 bg-brand-50 text-brand-700'
+                              : 'border-slate-200 hover:border-brand-400 hover:bg-slate-50'
+                          }`}
+                        >
+                          {on ? (
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
+                          ) : (
+                            <Plus className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                          )}
+                          <span className="min-w-0 flex-1 break-words">{m.rubric.rubric}</span>
+                          <span className="mt-1 shrink-0 text-2xs uppercase text-slate-400">
+                            {m.rubric.remedies.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </CollapseBody>
+    </Collapsible>
   );
 }
 

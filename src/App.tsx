@@ -53,6 +53,8 @@ import { DISCLAIMER } from './components/ClinicalDisclaimer';
 import { type Appearance, useAppearance, useApplyAppearance } from './lib/appearance';
 import { useShell } from './lib/shell';
 import { useTour } from './features/tour/tourStore';
+import { RemedyPanel } from './features/remedy/RemedyPanel';
+import { useRemedyPanel } from './features/remedy/remedyPanel';
 
 // ---------------------------------------------------------------------------
 // Application shell — responsive navigation + routed module outlet.
@@ -264,6 +266,8 @@ export default function App() {
   const setMenuOpen = useShell((s) => s.setMenuOpen);
   const location = useLocation();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // a remedy open beside the page: the page makes room for the panel
+  const beside = useRemedyPanel((s) => s.name !== null);
 
   // Close the drawer on navigation.
   useEffect(() => setMenuOpen(false), [location.pathname, setMenuOpen]);
@@ -368,7 +372,7 @@ export default function App() {
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 flex-1 overflow-auto pt-[calc(3.5rem+env(safe-area-inset-top))] focus:outline-none lg:pt-0"
+        className={`min-w-0 flex-1 overflow-auto pt-[calc(3.5rem+env(safe-area-inset-top))] focus:outline-none lg:pt-0 ${beside ? 'pb-[60vh] lg:mr-[28rem] lg:pb-0' : ''}`}
       >
         <StorageStatusBanner />
         {/* Reset by route: a crash stays on its screen and navigating away recovers. */}
@@ -402,6 +406,8 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
       </main>
+
+      <RemedyPanel />
 
       {/* The active tutorial, portaled over everything (features/tour). */}
       <TourOverlay />

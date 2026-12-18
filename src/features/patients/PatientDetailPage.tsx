@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { TourButton } from '../tour/TourButton';
 import { usePageTour } from '../tour/usePageTour';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 /** A date as YYYY-MM-DD in local time, the value a date field takes. */
 function dayValue(d: Date): string {
@@ -303,35 +304,41 @@ export default function PatientDetailPage() {
         />
       </div>
 
-      <div className="mb-3 flex items-center justify-between">
-        <h2 ref={casesHeadingRef} tabIndex={-1} className="text-sm font-semibold text-slate-700">
-          Cases <span className="text-ink/70">({cases.length})</span>
-        </h2>
-        <button onClick={() => addCase(patient.id)} data-tour="patient-detail-new-case" className="btn-primary">
-          <CalendarPlus className="h-4 w-4" /> New case
-        </button>
-      </div>
+      <Collapsible>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 ref={casesHeadingRef} tabIndex={-1} className="text-sm font-semibold text-slate-700">
+            <CollapseToggle>
+              Cases <span className="text-ink/70">({cases.length})</span>
+            </CollapseToggle>
+          </h2>
+          <button onClick={() => addCase(patient.id)} data-tour="patient-detail-new-case" className="btn-primary">
+            <CalendarPlus className="h-4 w-4" /> New case
+          </button>
+        </div>
 
-      {cases.length === 0 ? (
-        <div className="card">
-          <EmptyState
-            icon={ClipboardList}
-            title="No cases yet"
-            description="Each visit is a case with its symptoms and notes. Start with the first visit."
-            action={
-              <button onClick={() => addCase(patient.id)} className="btn-primary">
-                <CalendarPlus className="h-4 w-4" /> New case
-              </button>
-            }
-          />
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {cases.map((c, i) => (
-            <CaseCard key={c.id} caseId={c.id} first={i === 0} onRemoved={caseRemoved} />
-          ))}
-        </div>
-      )}
+        <CollapseBody>
+          {cases.length === 0 ? (
+            <div className="card">
+              <EmptyState
+                icon={ClipboardList}
+                title="No cases yet"
+                description="Each visit is a case with its symptoms and notes. Start with the first visit."
+                action={
+                  <button onClick={() => addCase(patient.id)} className="btn-primary">
+                    <CalendarPlus className="h-4 w-4" /> New case
+                  </button>
+                }
+              />
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {cases.map((c, i) => (
+                <CaseCard key={c.id} caseId={c.id} first={i === 0} onRemoved={caseRemoved} />
+              ))}
+            </div>
+          )}
+        </CollapseBody>
+      </Collapsible>
     </div>
   );
 }

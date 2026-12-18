@@ -10,6 +10,7 @@ import { remedyKeyLabel } from './remedyKey';
 import { canonicalName } from '../../lib/remedyName';
 import { ListHeading, useScrollToNote } from './RemedyNotepad';
 import { Announcer } from './notepadUi';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 
 /**
  * Notepad for a book: general notes about the book, then every note pinned
@@ -72,20 +73,22 @@ export function BookNotepad({
         )}
 
         {general.length > 0 && (
-          <section aria-label="About this book">
-            <ListHeading count={general.length}>About this book</ListHeading>
-            <ul className="space-y-2">
-              {general.map((n) => (
-                <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
-              ))}
-            </ul>
-          </section>
+          <Collapsible as="section" aria-label="About this book">
+            <ListHeading count={general.length}><CollapseToggle>About this book</CollapseToggle></ListHeading>
+            <CollapseBody>
+              <ul className="space-y-2">
+                {general.map((n) => (
+                  <NoteCard key={n.id} note={n} highlighted={n.id === focusId} />
+                ))}
+              </ul>
+            </CollapseBody>
+          </Collapsible>
         )}
 
         {pinned > 0 && (
-          <section aria-label="Pinned in this book">
-            <ListHeading count={pinned}>Pinned in this book</ListHeading>
-            <div className="space-y-4">
+          <Collapsible as="section" aria-label="Pinned in this book">
+            <ListHeading count={pinned}><CollapseToggle>Pinned in this book</CollapseToggle></ListHeading>
+            <CollapseBody className="space-y-4">
               {groups.map((g) => (
                 <div key={g.slug}>
                   <Link
@@ -111,8 +114,8 @@ export function BookNotepad({
                   </ul>
                 </div>
               ))}
-            </div>
-          </section>
+            </CollapseBody>
+          </Collapsible>
         )}
       </Announcer>
     </div>

@@ -4,6 +4,7 @@ import { Download, HardDrive, TriangleAlert, Upload } from 'lucide-react';
 import { usePatients } from './patientsStore';
 import { NOTEPAD_KEY, NOTEPAD_VERSION, useNotepad } from '../notepad/notepadStore';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import {
   PATIENTS_KEY,
   browserStorage,
@@ -158,109 +159,113 @@ export function BackupSection() {
 
   return (
     <section id="backup" ref={sectionRef} aria-labelledby="backup-heading" className="card mt-6 scroll-mt-16 p-4">
-      <div data-tour="patients-backup" className="flex items-start gap-3">
-        <HardDrive className="h-5 w-5 shrink-0 text-brand-600" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <h2 id="backup-heading" className="text-base font-semibold text-ink/90">
-            Backup
-          </h2>
-          <p className="mt-1 text-sm text-ink/70">
-            Patient records and your notes are saved only in this browser on this device. They aren’t uploaded or
-            synced, so clearing site data, a private window, or a new browser or device starts empty. Export a backup
-            regularly and keep the file somewhere safe — it contains patient details.
-          </p>
-          <p role="status" className="mt-2 text-xs text-ink/70">
-            {lastBackup ? `Last backup: ${relativeDay(lastBackup, now)}` : 'No backup yet'}
-            {justExported && ' · Backup exported, check your downloads'}
-          </p>
+      <Collapsible>
+        <div data-tour="patients-backup" className="flex items-start gap-3">
+          <HardDrive className="h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <h2 id="backup-heading" className="text-base font-semibold text-ink/90">
+              <CollapseToggle>Backup</CollapseToggle>
+            </h2>
+            <p className="mt-1 text-sm text-ink/70">
+              Patient records and your notes are saved only in this browser on this device. They aren’t uploaded or
+              synced, so clearing site data, a private window, or a new browser or device starts empty. Export a backup
+              regularly and keep the file somewhere safe — it contains patient details.
+            </p>
+            <p role="status" className="mt-2 text-xs text-ink/70">
+              {lastBackup ? `Last backup: ${relativeDay(lastBackup, now)}` : 'No backup yet'}
+              {justExported && ' · Backup exported, check your downloads'}
+            </p>
+          </div>
         </div>
-      </div>
 
-      {overdue && (
-        <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />
-          <p>
-            {lastBackup
-              ? `It’s been more than ${REMIND_AFTER_DAYS} days since your last backup.`
-              : 'You haven’t exported a backup yet.'}{' '}
-            Export one now so these records aren’t lost if this browser’s data is cleared.
-          </p>
-        </div>
-      )}
+        <CollapseBody>
+          {overdue && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />
+              <p>
+                {lastBackup
+                  ? `It’s been more than ${REMIND_AFTER_DAYS} days since your last backup.`
+                  : 'You haven’t exported a backup yet.'}{' '}
+                Export one now so these records aren’t lost if this browser’s data is cleared.
+              </p>
+            </div>
+          )}
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={() => void exportBackup()} data-tour="patients-export" className="btn-primary">
-          <Download className="h-4 w-4" aria-hidden /> Export backup
-        </button>
-        <label data-tour="patients-restore" className="btn-secondary cursor-pointer has-[:focus-visible]:ring-2">
-          <Upload className="h-4 w-4" aria-hidden /> Restore from backup
-          <input
-            type="file"
-            accept="application/json,.json"
-            onChange={chooseFile}
-            className="sr-only"
-          />
-        </label>
-      </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => void exportBackup()} data-tour="patients-export" className="btn-primary">
+              <Download className="h-4 w-4" aria-hidden /> Export backup
+            </button>
+            <label data-tour="patients-restore" className="btn-secondary cursor-pointer has-[:focus-visible]:ring-2">
+              <Upload className="h-4 w-4" aria-hidden /> Restore from backup
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={chooseFile}
+                className="sr-only"
+              />
+            </label>
+          </div>
 
-      <label className="mt-3 block max-w-sm text-sm text-ink/80">
-        Password for the backup (optional)
-        <input
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="input mt-1 w-full"
-        />
-        <span className="mt-1 block text-xs text-ink/70">
-          With a password, the file can only be opened with it. A forgotten password can’t be recovered.
-        </span>
-      </label>
-
-      {locked && (
-        <form onSubmit={unlock} className="mt-4 flex max-w-sm flex-wrap items-end gap-2">
-          <label className="min-w-0 flex-1 text-sm text-ink/80">
-            This backup has a password
+          <label className="mt-3 block max-w-sm text-sm text-ink/80">
+            Password for the backup (optional)
             <input
               type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={unlockPassword}
-              onChange={(e) => setUnlockPassword(e.target.value)}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="input mt-1 w-full"
             />
+            <span className="mt-1 block text-xs text-ink/70">
+              With a password, the file can only be opened with it. A forgotten password can’t be recovered.
+            </span>
           </label>
-          <button type="submit" className="btn-primary" disabled={!unlockPassword}>
-            Unlock
-          </button>
-        </form>
-      )}
 
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
-          {error}
-        </p>
-      )}
+          {locked && (
+            <form onSubmit={unlock} className="mt-4 flex max-w-sm flex-wrap items-end gap-2">
+              <label className="min-w-0 flex-1 text-sm text-ink/80">
+                This backup has a password
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  autoFocus
+                  value={unlockPassword}
+                  onChange={(e) => setUnlockPassword(e.target.value)}
+                  className="input mt-1 w-full"
+                />
+              </label>
+              <button type="submit" className="btn-primary" disabled={!unlockPassword}>
+                Unlock
+              </button>
+            </form>
+          )}
 
-      <ConfirmDialog
-        open={pending !== null}
-        title="Replace data on this device?"
-        message={
-          pending && (
-            <>
-              This backup from {formatDate(new Date(pending.backup.exportedAt))} has {describeCounts(pending.counts)}.{' '}
-              {pending.counts.notes !== null
-                ? 'Patients, cases, notes and settings in this backup replace the ones on this device.'
-                : 'Patients, cases and settings in this backup replace the ones on this device. Your notes on this device are kept.'}{' '}
-              This can’t be undone.
-            </>
-          )
-        }
-        confirmLabel="Replace"
-        destructive
-        onConfirm={confirmRestore}
-        onCancel={cancelRestore}
-      />
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+        </CollapseBody>
+
+        <ConfirmDialog
+          open={pending !== null}
+          title="Replace data on this device?"
+          message={
+            pending && (
+              <>
+                This backup from {formatDate(new Date(pending.backup.exportedAt))} has {describeCounts(pending.counts)}.{' '}
+                {pending.counts.notes !== null
+                  ? 'Patients, cases, notes and settings in this backup replace the ones on this device.'
+                  : 'Patients, cases and settings in this backup replace the ones on this device. Your notes on this device are kept.'}{' '}
+                This can’t be undone.
+              </>
+            )
+          }
+          confirmLabel="Replace"
+          destructive
+          onConfirm={confirmRestore}
+          onCancel={cancelRestore}
+        />
+      </Collapsible>
     </section>
   );
 }

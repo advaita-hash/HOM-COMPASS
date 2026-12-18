@@ -13,6 +13,7 @@ import type { RemedyNoteEntry } from '../../lib/commonRoom';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { NotebookPen } from 'lucide-react';
+import { MentionText } from '../remedy/RemedyMentions';
 
 const fmt = (d: string) =>
   new Date(d.length === 10 ? d + 'T00:00' : d).toLocaleDateString(undefined, {
@@ -75,7 +76,9 @@ function NoteItem({
         <span className="shrink-0 font-mono text-xs text-slate-400">
           {fmt(note.visit_date ?? note.created_at)}
         </span>
-        <span className="min-w-0 flex-1 break-words text-sm text-slate-800">{note.body}</span>
+        <span className="min-w-0 flex-1 break-words text-sm text-slate-800">
+          <MentionText text={note.body} />
+        </span>
         <button
           className="tap rounded-full p-1 text-ink/70 transition-colors hover:bg-red-50 hover:text-red-600"
           title="Delete this note"

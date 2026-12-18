@@ -12,6 +12,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import { BOOKS, bookQueryOptions } from '../books/booksIndex';
 import { type DrugPicture, distill } from '../books/drugPicture';
 import { canonicalName } from '../../lib/remedyName';
@@ -131,7 +132,8 @@ export function ComparisonTable({ items }: { items: CompareItem[] }) {
           const isOpen = expanded.has(key);
           const longest = Math.max(0, ...columns.map((c) => c.picture?.[key].length ?? 0));
           return (
-            <section
+            <Collapsible
+              as="section"
               key={key}
               aria-label={title}
               data-tour={si === 0 ? 'compare-rows' : undefined}
@@ -139,7 +141,7 @@ export function ComparisonTable({ items }: { items: CompareItem[] }) {
             >
               <div className="flex items-center gap-2 px-4 pb-2 pt-6">
                 <Icon className={`h-4 w-4 ${tint}`} />
-                <h4 className="flex-1 text-xs font-semibold uppercase tracking-wide text-ink/70">{title}</h4>
+                <h4 className="flex-1 text-xs font-semibold uppercase tracking-wide text-ink/70"><CollapseToggle>{title}</CollapseToggle></h4>
                 {longest > PREVIEW && (
                   <button
                     type="button"
@@ -158,43 +160,45 @@ export function ComparisonTable({ items }: { items: CompareItem[] }) {
                   </button>
                 )}
               </div>
-              <div className={`pb-4 ${gridCls}`}>
-                {columns.map(({ item, picture }, i) => {
-                  const lines = picture?.[key] ?? [];
-                  const shown = isOpen ? lines : lines.slice(0, PREVIEW);
-                  return (
-                    <div
-                      key={`${item.book}:${item.slug}`}
-                      className={`px-4 ${i ? 'border-l border-ink/10' : ''}`}
-                      style={{ scrollSnapAlign: 'start' }}
-                    >
-                      {!picture ? (
-                        <p className="text-sm text-ink/70">Not found in this book.</p>
-                      ) : lines.length === 0 ? (
-                        <p className="text-sm text-ink/30">
-                          —<span className="sr-only">No entries</span>
-                        </p>
-                      ) : (
-                        <ul className="space-y-2">
-                          {shown.map((line, j) => (
-                            <li key={j} className="flex gap-2 text-sm text-ink/80">
-                              <span
-                                aria-hidden
-                                className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current ${tint}`}
-                              />
-                              <span>{line}</span>
-                            </li>
-                          ))}
-                          {!isOpen && lines.length > PREVIEW && (
-                            <li className="pl-4 text-xs text-ink/70">+{lines.length - PREVIEW} more</li>
-                          )}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+              <CollapseBody>
+                <div className={`pb-4 ${gridCls}`}>
+                  {columns.map(({ item, picture }, i) => {
+                    const lines = picture?.[key] ?? [];
+                    const shown = isOpen ? lines : lines.slice(0, PREVIEW);
+                    return (
+                      <div
+                        key={`${item.book}:${item.slug}`}
+                        className={`px-4 ${i ? 'border-l border-ink/10' : ''}`}
+                        style={{ scrollSnapAlign: 'start' }}
+                      >
+                        {!picture ? (
+                          <p className="text-sm text-ink/70">Not found in this book.</p>
+                        ) : lines.length === 0 ? (
+                          <p className="text-sm text-ink/30">
+                            —<span className="sr-only">No entries</span>
+                          </p>
+                        ) : (
+                          <ul className="space-y-2">
+                            {shown.map((line, j) => (
+                              <li key={j} className="flex gap-2 text-sm text-ink/80">
+                                <span
+                                  aria-hidden
+                                  className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current ${tint}`}
+                                />
+                                <span>{line}</span>
+                              </li>
+                            ))}
+                            {!isOpen && lines.length > PREVIEW && (
+                              <li className="pl-4 text-xs text-ink/70">+{lines.length - PREVIEW} more</li>
+                            )}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CollapseBody>
+            </Collapsible>
           );
         })}
       </div>

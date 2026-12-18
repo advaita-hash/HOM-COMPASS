@@ -1,6 +1,8 @@
-import { useDeferredValue, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, GraduationCap, Loader2, Search } from 'lucide-react';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
+import { revealAndScroll } from '../../components/ui/reveal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Marked } from '../materia-medica/TextSearchResults';
 import { relatedOf, termRanges, termsOf } from '../materia-medica/textSearch';
@@ -66,67 +68,73 @@ function Results({ book, query, open }: { book: Textbook; query: string; open: (
         </p>
       )}
       {result.defined.length > 0 && (
-        <section aria-labelledby="tb-defined">
+        <Collapsible as="section" aria-labelledby="tb-defined">
           <h2 id="tb-defined" className="mb-2 text-base font-semibold text-ink/90">
-            Defined here
+            <CollapseToggle>Defined here</CollapseToggle>
           </h2>
-          <ul className="space-y-3">
-            {result.defined.map((i) => (
-              <li key={i} className="card p-4">
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <Where book={book} i={i} />
-                  <span className="shrink-0 text-xs tabular-nums text-ink/70">p. {book.blocks[i].p}</span>
-                </div>
-                <p className="font-serif text-subhead leading-relaxed text-ink/80">{para(i)}</p>
-                <Link to={open(i, parentDepth(i))} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-brand-700 hover:underline">
-                  Read this section
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {result.sections.length > 0 && (
-        <section aria-labelledby="tb-sections">
-          <h2 id="tb-sections" className="mb-2 text-base font-semibold text-ink/90">
-            Main discussion
-          </h2>
-          <ul className="card divide-y divide-ink/10">
-            {result.sections.map((s) => (
-              <li key={s.first}>
-                <Link to={open(s.first, s.path.length === 1 && s.path[0] === book.chapters.find((c) => c.n === book.blocks[s.first].c)?.title ? 0 : s.path.length)} className="block min-h-[44px] px-4 py-3 hover:bg-accent/[0.06]">
-                  <span className="block font-medium text-ink/90">{s.path[s.path.length - 1]}</span>
-                  <span className="block text-xs text-ink/70">
-                    Ch {book.blocks[s.first].c} · from p. {book.blocks[s.first].p} · {s.count} {s.count === 1 ? 'paragraph' : 'paragraphs'}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {result.mentions.length > 0 && (
-        <section aria-labelledby="tb-mentions">
-          <h2 id="tb-mentions" className="mb-2 text-base font-semibold text-ink/90">
-            Also mentioned ({result.mentions.length.toLocaleString()})
-          </h2>
-          {result.mentions.length > SHOWN && <p className="mb-2 text-sm text-ink/70">Showing the first {SHOWN}, in book order. Add a word to narrow.</p>}
-          <ul className="card divide-y divide-ink/10">
-            {result.mentions.slice(0, SHOWN).map((i) => (
-              <li key={i}>
-                <Link to={open(i, parentDepth(i))} className="block min-h-[44px] px-4 py-3 hover:bg-accent/[0.06]">
-                  <span className="flex items-start justify-between gap-3">
+          <CollapseBody>
+            <ul className="space-y-3">
+              {result.defined.map((i) => (
+                <li key={i} className="card p-4">
+                  <div className="mb-2 flex items-start justify-between gap-3">
                     <Where book={book} i={i} />
                     <span className="shrink-0 text-xs tabular-nums text-ink/70">p. {book.blocks[i].p}</span>
-                  </span>
-                  <span className="mt-1 block font-serif text-subhead leading-relaxed text-ink/80">
-                    <Marked text={snippet(`${book.blocks[i].l ? book.blocks[i].l + ' ' : ''}${book.blocks[i].t}`, terms)} terms={terms} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+                  </div>
+                  <p className="font-serif text-subhead leading-relaxed text-ink/80">{para(i)}</p>
+                  <Link to={open(i, parentDepth(i))} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-brand-700 hover:underline">
+                    Read this section
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CollapseBody>
+        </Collapsible>
+      )}
+      {result.sections.length > 0 && (
+        <Collapsible as="section" aria-labelledby="tb-sections">
+          <h2 id="tb-sections" className="mb-2 text-base font-semibold text-ink/90">
+            <CollapseToggle>Main discussion</CollapseToggle>
+          </h2>
+          <CollapseBody>
+            <ul className="card divide-y divide-ink/10">
+              {result.sections.map((s) => (
+                <li key={s.first}>
+                  <Link to={open(s.first, s.path.length === 1 && s.path[0] === book.chapters.find((c) => c.n === book.blocks[s.first].c)?.title ? 0 : s.path.length)} className="block min-h-[44px] px-4 py-3 hover:bg-accent/[0.06]">
+                    <span className="block font-medium text-ink/90">{s.path[s.path.length - 1]}</span>
+                    <span className="block text-xs text-ink/70">
+                      Ch {book.blocks[s.first].c} · from p. {book.blocks[s.first].p} · {s.count} {s.count === 1 ? 'paragraph' : 'paragraphs'}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CollapseBody>
+        </Collapsible>
+      )}
+      {result.mentions.length > 0 && (
+        <Collapsible as="section" aria-labelledby="tb-mentions">
+          <h2 id="tb-mentions" className="mb-2 text-base font-semibold text-ink/90">
+            <CollapseToggle>Also mentioned ({result.mentions.length.toLocaleString()})</CollapseToggle>
+          </h2>
+          <CollapseBody>
+            {result.mentions.length > SHOWN && <p className="mb-2 text-sm text-ink/70">Showing the first {SHOWN}, in book order. Add a word to narrow.</p>}
+            <ul className="card divide-y divide-ink/10">
+              {result.mentions.slice(0, SHOWN).map((i) => (
+                <li key={i}>
+                  <Link to={open(i, parentDepth(i))} className="block min-h-[44px] px-4 py-3 hover:bg-accent/[0.06]">
+                    <span className="flex items-start justify-between gap-3">
+                      <Where book={book} i={i} />
+                      <span className="shrink-0 text-xs tabular-nums text-ink/70">p. {book.blocks[i].p}</span>
+                    </span>
+                    <span className="mt-1 block font-serif text-subhead leading-relaxed text-ink/80">
+                      <Marked text={snippet(`${book.blocks[i].l ? book.blocks[i].l + ' ' : ''}${book.blocks[i].t}`, terms)} terms={terms} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CollapseBody>
+        </Collapsible>
       )}
     </div>
   );
@@ -147,10 +155,23 @@ function SectionView({ book, at, depth, query, back }: { book: Textbook; at: num
   let last = at;
   while (last - first < SECTION_MAX && inside(last + 1)) last++;
   useEffect(() => {
-    target.current?.scrollIntoView({ block: 'center' });
+    revealAndScroll(target.current, { block: 'center' });
   }, [at]);
   const chapter = book.chapters.find((c) => c.n === start.c)?.title ?? '';
-  const rows = [];
+  // each heading folds what follows it, down to the next heading of its level or above
+  type Fold = { d: number; title?: string; key: string; rows: (ReactNode | Fold)[] };
+  const isFold = (r: ReactNode | Fold): r is Fold => typeof r === 'object' && r !== null && 'rows' in r;
+  const root: Fold = { d: -1, key: 'root', rows: [] };
+  const open: Fold[] = [root];
+  const push = (row: ReactNode | Fold) => open[open.length - 1].rows.push(row);
+  const asNode = (f: Fold): ReactNode => (
+    <Collapsible key={f.key} as="section">
+      <h3 className={`mt-6 font-semibold text-ink/90 ${f.d === 0 ? 'text-lg' : f.d === 1 ? 'text-base' : 'text-sm'}`}>
+        <CollapseToggle>{f.title}</CollapseToggle>
+      </h3>
+      <CollapseBody>{f.rows.map((r) => (isFold(r) ? asNode(r) : r))}</CollapseBody>
+    </Collapsible>
+  );
   for (let i = first; i <= last; i++) {
     const b = book.blocks[i];
     const path = book.paths[b.h];
@@ -159,14 +180,15 @@ function SectionView({ book, at, depth, query, back }: { book: Textbook; at: num
     let d = 0;
     while (d < path.length && path[d] === prev[d]) d++;
     for (; d < path.length; d++) {
-      rows.push(
-        <h3 key={`h${i}-${d}`} className={`mt-6 font-semibold text-ink/90 ${d === 0 ? 'text-lg' : d === 1 ? 'text-base' : 'text-sm'}`}>
-          {path[d]}
-        </h3>,
-      );
+      while (open[open.length - 1].d >= d) open.pop();
+      const fold: Fold = { d, title: path[d], key: `h${i}-${d}`, rows: [] };
+      push(fold);
+      open.push(fold);
     }
-    if (i === first || book.blocks[i - 1].p !== b.p) rows.push(<p key={`p${i}`} className="mt-3 text-right text-2xs tabular-nums text-ink/70">p. {b.p}</p>);
-    rows.push(
+    // a paragraph under a shallower heading than the one before leaves the deeper sections
+    while (open[open.length - 1].d >= path.length) open.pop();
+    if (i === first || book.blocks[i - 1].p !== b.p) push(<p key={`p${i}`} className="mt-3 text-right text-2xs tabular-nums text-ink/70">p. {b.p}</p>);
+    push(
       <div
         key={i}
         ref={i === at ? target : undefined}
@@ -185,7 +207,7 @@ function SectionView({ book, at, depth, query, back }: { book: Textbook; at: num
       <p className="text-xs text-ink/70">
         {book.title} · Ch {start.c} · {chapter}
       </p>
-      {rows}
+      {root.rows.map((r) => (isFold(r) ? asNode(r) : r))}
       {inside(last + 1) && <p className="mt-6 text-sm text-ink/70">This section continues in the book.</p>}
     </article>
   );

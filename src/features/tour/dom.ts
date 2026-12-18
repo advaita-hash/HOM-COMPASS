@@ -78,6 +78,9 @@ export function findVisible(id: string): Element | null {
   return matches(id).find(isVisible) ?? null;
 }
 
+/** A match sits in a folded section (components/ui/Collapsible), which the step unfolds before showing it. */
+export const inFold = (id: string) => matches(id).some((el) => !!el.closest('[data-collapsed]'));
+
 /**
  * Matches exist but every one is hidden by CSS (display: none on a breakpoint,
  * a collapsed section): no point waiting the full time for those.

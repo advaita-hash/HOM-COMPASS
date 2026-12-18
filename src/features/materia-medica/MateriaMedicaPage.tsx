@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, FlaskConical, GraduationCap, Loader2, NotebookPen, Search } from 'lucide-react';
 import { SearchX } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { CollapseBody, CollapseToggle, Collapsible } from '../../components/ui/Collapsible';
 import { REMEDIES, getRemedyById } from '../../data/remedies';
 import { RemedyDetail } from '../remedy/RemedyDetail';
 import { BookCrossLinks } from '../books/BookCrossLinks';
@@ -284,12 +285,14 @@ export default function MateriaMedicaPage() {
           </Link>
         </div>
       )}
-      <section className="card mt-5 p-5" aria-labelledby="notepad-heading">
+      <Collapsible as="section" className="card mt-5 p-5" aria-labelledby="notepad-heading">
         <h2 id="notepad-heading" className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink/90">
-          <NotebookPen className="h-5 w-5 text-brand-600" aria-hidden /> Notepad
+          <NotebookPen className="h-5 w-5 text-brand-600" aria-hidden /> <CollapseToggle>Notepad</CollapseToggle>
         </h2>
-        <RemedyNotepad remedyKey={repKey} remedyName={remedy.name} />
-      </section>
+        <CollapseBody>
+          <RemedyNotepad remedyKey={repKey} remedyName={remedy.name} />
+        </CollapseBody>
+      </Collapsible>
       <div data-tour="materia-medica-books" className="mt-5">
         <BookCrossLinks remedyName={remedy.name} />
       </div>
